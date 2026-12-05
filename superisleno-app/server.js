@@ -9,7 +9,10 @@ app.use(express.static('public'));
 
 app.use('/api', require('./routes/auth'));
 app.use('/api/productos', require('./routes/productos'));
+app.use('/api/categorias', require('./routes/categorias'));
 app.use('/api/pedidos', require('./routes/pedidos'));
+
 
 app.listen(process.env.PORT, () =>
   console.log(`Servidor en http://localhost:${process.env.PORT}`));
+

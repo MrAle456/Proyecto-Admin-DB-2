@@ -5,7 +5,7 @@ const pool = require('../db');
 router.get('/', async (req, res) => {
   try {
     const { categoria, q } = req.query;
-    let sql = `SELECT id, nombre, precio, unidad_medida, stock, imagen_url
+    let sql = `SELECT *
                FROM productos WHERE activo = 1 AND stock > 0`;
     const params = [];
     if (categoria) { sql += ' AND categoria_id = ?'; params.push(categoria); }
