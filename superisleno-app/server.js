@@ -10,6 +10,7 @@ app.use(express.static('public'));
 app.use('/api', require('./routes/auth'));
 app.use('/api/productos', require('./routes/productos'));
 app.use('/api/categorias', require('./routes/categorias'));
+app.use('/api/usuarios', require('./routes/usuarios'));
 app.use('/api/pedidos', require('./routes/pedidos'));
 
 
