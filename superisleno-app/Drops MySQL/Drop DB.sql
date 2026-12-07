@@ -62,19 +62,26 @@ DROP TABLE IF EXISTS `superisleno`.`direcciones` ;
 CREATE TABLE IF NOT EXISTS `superisleno`.`direcciones` (
   `id` INT NOT NULL AUTO_INCREMENT,
   `usuario_id` INT NOT NULL,
+  `zona_id` INT NOT NULL,
   `alias` VARCHAR(30) NOT NULL,
   `direccion` VARCHAR(255) NOT NULL,
   `colonia` VARCHAR(80) NOT NULL,
   `referencias` TEXT NOT NULL,
-  `latitud` DECIMAL(10,0) NOT NULL,
-  `longitud` DECIMAL(10,0) NOT NULL,
+  `latitud` DECIMAL(9,6) NOT NULL,
+  `longitud` DECIMAL(9,6) NOT NULL,
   `es_principal` TINYINT NOT NULL,
   PRIMARY KEY (`id`),
   UNIQUE INDEX `id_UNIQUE` (`id` ASC) VISIBLE,
   INDEX `fk_direcciones_usuarios1_idx` (`usuario_id` ASC) VISIBLE,
+  INDEX `fk_direcciones_zonas_entrega1_idx` (`zona_id` ASC) VISIBLE,
   CONSTRAINT `fk_direcciones_usuarios1`
     FOREIGN KEY (`usuario_id`)
     REFERENCES `superisleno`.`usuarios` (`id`)
+    ON DELETE NO ACTION
+    ON UPDATE NO ACTION,
+  CONSTRAINT `fk_direcciones_zonas_entrega1`
+    FOREIGN KEY (`zona_id`)
+    REFERENCES `superisleno`.`zonas_entrega` (`id`)
     ON DELETE NO ACTION
     ON UPDATE NO ACTION)
 ENGINE = InnoDB
@@ -89,7 +96,7 @@ DROP TABLE IF EXISTS `superisleno`.`entregas` ;
 
 CREATE TABLE IF NOT EXISTS `superisleno`.`entregas` (
   `id` BIGINT NOT NULL,
-  `pedido_id` BIGINT UNSIGNED NOT NULL,
+  `pedido_id` BIGINT NOT NULL,
   `hora_salida` DATETIME NOT NULL,
   `hora_entrega` DATETIME NOT NULL,
   `estado` ENUM('recibido', 'en proceso', 'en camino', 'entregado', 'cancelado') NOT NULL,
@@ -131,8 +138,8 @@ DROP TABLE IF EXISTS `superisleno`.`pagos` ;
 CREATE TABLE IF NOT EXISTS `superisleno`.`pagos` (
   `id` BIGINT NOT NULL,
   `pedido_id` BIGINT NOT NULL,
-  `banco_id` INT UNSIGNED NOT NULL,
-  `metodo_id` INT UNSIGNED NOT NULL,
+  `banco_id` INT NOT NULL,
+  `metodo_id` INT NOT NULL,
   `monto` DECIMAL(10,0) NOT NULL,
   `estado` ENUM('pendiente', 'completo') NOT NULL,
   `referencia_transaccion` VARCHAR(45) NOT NULL,
@@ -169,15 +176,15 @@ DROP TABLE IF EXISTS `superisleno`.`pedidos` ;
 
 CREATE TABLE IF NOT EXISTS `superisleno`.`pedidos` (
   `id` BIGINT NOT NULL AUTO_INCREMENT,
-  `usuario_id` INT UNSIGNED NOT NULL,
-  `direccion_id` INT UNSIGNED NOT NULL,
-  `zona_id` INT UNSIGNED NOT NULL,
+  `usuario_id` INT NOT NULL,
+  `direccion_id` INT NOT NULL,
+  `zona_id` INT NOT NULL,
   `estado` ENUM('pendiente', 'en_preparacion', 'en_camino', 'entregado', 'cancelado') NOT NULL,
   `subtotal` DECIMAL(10,0) NOT NULL,
   `costo_envio` DECIMAL(10,0) NOT NULL,
   `descuento` DECIMAL(10,0) NOT NULL,
   `total` DECIMAL(10,0) NOT NULL,
-  `metodo_id` INT UNSIGNED NOT NULL,
+  `metodo_id` INT NOT NULL,
   `fecha_pedido` DATETIME NOT NULL,
   `notas` TEXT NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
@@ -218,8 +225,8 @@ DROP TABLE IF EXISTS `superisleno`.`pedidos_detalles` ;
 
 CREATE TABLE IF NOT EXISTS `superisleno`.`pedidos_detalles` (
   `id` BIGINT NOT NULL,
-  `pedido_id` BIGINT UNSIGNED NOT NULL,
-  `producto_id` INT UNSIGNED NOT NULL,
+  `pedido_id` BIGINT NOT NULL,
+  `producto_id` INT NOT NULL,
   `cantidad` DECIMAL(10,0) NOT NULL,
   `precio_unitario` DECIMAL(10,0) NOT NULL,
   `sustitucion` ENUM('sustituir', 'omitir') NOT NULL,
@@ -249,7 +256,7 @@ DROP TABLE IF EXISTS `superisleno`.`productos` ;
 
 CREATE TABLE IF NOT EXISTS `superisleno`.`productos` (
   `id` INT NOT NULL AUTO_INCREMENT,
-  `categoria_id` INT UNSIGNED NOT NULL,
+  `categoria_id` INT NOT NULL,
   `nombre` VARCHAR(150) NOT NULL,
   `sku` VARCHAR(50) NOT NULL,
   `codigo_barra` VARCHAR(20) NOT NULL,
@@ -279,15 +286,15 @@ COLLATE = utf8mb4_0900_ai_ci;
 DROP TABLE IF EXISTS `superisleno`.`usuarios` ;
 
 CREATE TABLE IF NOT EXISTS `superisleno`.`usuarios` (
-  `id` INT NOT NULL,
+  `id` INT NOT NULL AUTO_INCREMENT,
   `nombre` VARCHAR(50) NOT NULL,
   `apellido` VARCHAR(50) NOT NULL,
   `correo` VARCHAR(100) NOT NULL,
   `telefono` VARCHAR(20) NOT NULL,
   `contrasena` VARCHAR(255) NOT NULL,
   `rol` ENUM('cliente', 'admin', 'empleado') NOT NULL,
-  `activo` TINYINT NOT NULL,
-  `fecha_registro` DATETIME NOT NULL,
+  `activo` TINYINT NOT NULL DEFAULT 1,
+  `fecha_registro` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE INDEX `id_UNIQUE` (`id` ASC) VISIBLE,
   UNIQUE INDEX `correo_UNIQUE` (`correo` ASC) VISIBLE)

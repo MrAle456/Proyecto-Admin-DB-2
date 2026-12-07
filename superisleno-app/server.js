@@ -11,8 +11,10 @@ app.use('/api', require('./routes/auth'));
 app.use('/api/productos', require('./routes/productos'));
 app.use('/api/categorias', require('./routes/categorias'));
 app.use('/api/usuarios', require('./routes/usuarios'));
+app.use('/api/direcciones', require('./routes/direcciones'));
 app.use('/api/zonas_entrega', require('./routes/zonas_entrega'));
 app.use('/api/banco', require('./routes/banco'));
+app.use('/api/metodo', require('./routes/metodo'));
 app.use('/api/pedidos', require('./routes/pedidos'));
 
 

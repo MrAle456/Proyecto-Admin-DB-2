@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Administrar direcciones</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.17.1/styles/overlayscrollbars.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@4.10.4/dist/css/adminlte.min.css">
+</head>
+<body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+  <div class="app-wrapper">
+    <nav class="app-header navbar navbar-expand bg-body">
+      <div class="container-fluid">
+        <ul class="navbar-nav">
+          <li class="nav-item">
+            <a class="nav-link" data-lte-toggle="sidebar" href="#" role="button" aria-label="Mostrar navegación">
+              <i class="bi bi-list"></i>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </nav>
+
+    <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+      <div class="sidebar-brand">
+        <a href="#" class="brand-link"><span class="brand-text fw-light">Superisleño</span></a>
+      </div>
+      <div class="sidebar-wrapper">
+        <nav class="mt-2" aria-label="Navegación principal">
+          <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview">
+            <li class="nav-item"><a href="Admin_usuario.html" class="nav-link"><i class="nav-icon bi bi-people"></i><p>Usuarios</p></a></li>
+            <li class="nav-item"><a href="Admin_categoria.html" class="nav-link"><i class="nav-icon bi bi-shop"></i><p>Categorías</p></a></li>
+            <li class="nav-item"><a href="#" class="nav-link"><i class="nav-icon bi bi-basket3"></i><p>Productos</p></a></li>
+            <li class="nav-item"><a href="Admin_zonas_entrega.html" class="nav-link"><i class="nav-icon bi bi-map"></i><p>Zonas de entrega</p></a></li>
+            <li class="nav-item"><a href="Admin_direcciones.html" class="nav-link active"><i class="nav-icon bi bi-geo-alt"></i><p>Direcciones</p></a></li>
+            <li class="nav-item"><a href="Admin_banco.html" class="nav-link"><i class="nav-icon bi bi-bank"></i><p>Bancos</p></a></li>
+            <li class="nav-item"><a href="Admin_metodo.html" class="nav-link"><i class="nav-icon bi bi-credit-card"></i><p>Métodos de pago</p></a></li>
+            <li class="nav-item"><a href="#" class="nav-link"><i class="nav-icon bi bi-cart4"></i><p>Pedidos</p></a></li>
+            <li class="nav-item">
+              <a href="#" class="nav-link" id="btn-cerrar-sesion"><i class="nav-icon bi bi-box-arrow-right"></i><p>Cerrar sesión</p></a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </aside>
+
+    <main class="app-main">
+      <div class="app-content-header">
+        <div class="container-fluid"><h3 class="mb-0">Direcciones</h3></div>
+      </div>
+      <div class="app-content">
+        <div class="container-fluid">
+          <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <h5 class="card-title mb-0">Direcciones registradas</h5>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-nuevo">
+                <i class="bi bi-plus-lg"></i> Agregar dirección
+              </button>
+            </div>
+            <div class="card-body">
+              <div id="aviso" class="alert d-none" role="alert"></div>
+              <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                  <thead>
+                    <tr>
+                      <th scope="col">#</th>
+                      <th scope="col">Usuario</th>
+                      <th scope="col">Alias / dirección</th>
+                      <th scope="col">Colonia</th>
+                      <th scope="col">Zona de entrega</th>
+                      <th scope="col">Principal</th>
+                      <th scope="col">Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody id="direcciones-table-body">
+                    <tr><td colspan="7" class="text-center text-muted py-4">Cargando direcciones…</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <div class="modal fade" id="modalDireccion" tabindex="-1" aria-labelledby="modalTitulo" aria-hidden="true">
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h1 class="modal-title fs-5" id="modalTitulo">Agregar dirección</h1>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          </div>
+          <div class="modal-body">
+            <div id="mensaje" class="alert alert-danger d-none" role="alert"></div>
+            <form id="form-direccion" novalidate>
+              <input type="hidden" id="direccion-id">
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label for="usuario_id" class="form-label">Usuario</label>
+                  <select class="form-select" id="usuario_id" required>
+                    <option value="">Selecciona un usuario</option>
+                  </select>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label for="zona_id" class="form-label">Zona de entrega</label>
+                  <select class="form-select" id="zona_id" required>
+                    <option value="">Selecciona una zona</option>
+                  </select>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label for="alias" class="form-label">Alias</label>
+                  <input type="text" class="form-control" id="alias" maxlength="30" placeholder="Casa, trabajo…" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label for="colonia" class="form-label">Colonia</label>
+                  <input type="text" class="form-control" id="colonia" maxlength="80" required>
+                </div>
+                <div class="col-12 mb-3">
+                  <label for="direccion" class="form-label">Dirección</label>
+                  <input type="text" class="form-control" id="direccion" maxlength="255" required>
+                </div>
+                <div class="col-12 mb-3">
+                  <label for="referencias" class="form-label">Referencias</label>
+                  <textarea class="form-control" id="referencias" rows="2"></textarea>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label for="latitud" class="form-label">Latitud</label>
+                  <input type="number" class="form-control" id="latitud" min="-90" max="90" step="0.000001" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label for="longitud" class="form-label">Longitud</label>
+                  <input type="number" class="form-control" id="longitud" min="-180" max="180" step="0.000001" required>
+                </div>
+                <div class="col-12">
+                  <div class="form-check">
+                    <input type="checkbox" class="form-check-input" id="es_principal">
+                    <label class="form-check-label" for="es_principal">Establecer como dirección principal del usuario</label>
+                  </div>
+                </div>
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-primary" form="form-direccion" id="btn-guardar">Guardar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="app-footer">
+      <div class="container-fluid"><p class="mb-0 text-muted">&copy; 2026 - Superisleño</p></div>
+    </footer>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.17.1/browser/overlayscrollbars.browser.es6.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/admin-lte@4.10.4/dist/js/adminlte.min.js"></script>
+  <script>
+    if (!localStorage.getItem('token') || localStorage.getItem('rol') !== 'admin') {
+      window.location.href = '/login.html';
+    }
+
+    function cerrarSesion() {
+      localStorage.clear();
+      window.location.href = '/login.html';
+    }
+
+    document.getElementById('btn-cerrar-sesion').addEventListener('click', (e) => {
+      e.preventDefault();
+      cerrarSesion();
+    });
+
+    const tbody = document.getElementById('direcciones-table-body');
+    const aviso = document.getElementById('aviso');
+    const mensaje = document.getElementById('mensaje');
+    const form = document.getElementById('form-direccion');
+    const selectorUsuario = document.getElementById('usuario_id');
+    const selectorZona = document.getElementById('zona_id');
+    const modal = new bootstrap.Modal(document.getElementById('modalDireccion'));
+    let direcciones = [];
+    let usuarios = [];
+    let zonas = [];
+
+    function esc(valor) {
+      const elemento = document.createElement('div');
+      elemento.textContent = valor ?? '';
+      return elemento.innerHTML;
+    }
+
+    function mostrarAviso(texto, tipo = 'success') {
+      aviso.className = `alert alert-${tipo}`;
+      aviso.textContent = texto;
+    }
+
+    async function api(url, opciones = {}) {
+      const respuesta = await fetch(url, {
+        method: opciones.method || 'GET',
+        body: opciones.body,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('token')}`
+        }
+      });
+      if (respuesta.status === 401) {
+        cerrarSesion();
+        throw new Error('La sesión venció');
+      }
+      const datos = await respuesta.json().catch(() => ({}));
+      if (!respuesta.ok) throw new Error(datos.error || `Error ${respuesta.status}`);
+      return datos;
+    }
+
+    function llenarSelector(selector, opciones, textoInicial, idSeleccionado, etiqueta) {
+      selector.innerHTML = '';
+      selector.add(new Option(textoInicial, ''));
+      opciones.forEach((opcion) => {
+        const elemento = new Option(etiqueta(opcion), opcion.id);
+        selector.add(elemento);
+      });
+      selector.value = idSeleccionado == null ? '' : String(idSeleccionado);
+    }
+
+    function llenarSelectores(usuarioId, zonaId) {
+      llenarSelector(selectorUsuario, usuarios, 'Selecciona un usuario', usuarioId, (usuario) => {
+        const estado = Number(usuario.activo) === 1 ? '' : ' (inactivo)';
+        return `${usuario.nombre} ${usuario.apellido}${estado}`;
+      });
+      llenarSelector(selectorZona, zonas, 'Selecciona una zona', zonaId, (zona) => {
+        const estado = Number(zona.activa) === 1 ? '' : ' (inactiva)';
+        return `${zona.nombre}${estado}`;
+      });
+    }
+
+    async function cargarDatos() {
+      try {
+        const [filas, opciones] = await Promise.all([
+          api('/api/direcciones/admin'),
+          api('/api/direcciones/opciones')
+        ]);
+        direcciones = filas;
+        usuarios = opciones.usuarios;
+        zonas = opciones.zonas;
+        pintarTabla();
+      } catch (error) {
+        tbody.innerHTML = `<tr><td colspan="7" class="text-center text-danger py-4">${esc(error.message)}</td></tr>`;
+      }
+    }
+
+    function pintarTabla() {
+      if (direcciones.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">No hay direcciones registradas.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = direcciones.map((direccion) => `
+        <tr>
+          <th scope="row">${direccion.id}</th>
+          <td>${esc(`${direccion.usuario_nombre} ${direccion.usuario_apellido}`)}</td>
+          <td><div class="fw-semibold">${esc(direccion.alias)}</div><small>${esc(direccion.direccion)}</small></td>
+          <td>${esc(direccion.colonia)}</td>
+          <td>${esc(direccion.zona_nombre || 'Sin zona asignada')}</td>
+          <td>${Number(direccion.es_principal) === 1 ? '<span class="badge text-bg-primary">Sí</span>' : 'No'}</td>
+          <td class="text-nowrap">
+            <button type="button" class="btn btn-sm btn-outline-primary" data-accion="editar" data-id="${direccion.id}">Editar</button>
+            <button type="button" class="btn btn-sm btn-outline-danger" data-accion="eliminar" data-id="${direccion.id}">Eliminar</button>
+          </td>
+        </tr>`).join('');
+    }
+
+    function abrirModal(direccion) {
+      form.reset();
+      mensaje.classList.add('d-none');
+      document.getElementById('direccion-id').value = direccion ? direccion.id : '';
+      document.getElementById('modalTitulo').textContent = direccion ? 'Editar dirección' : 'Agregar dirección';
+      llenarSelectores(direccion ? direccion.usuario_id : null, direccion ? direccion.zona_id : null);
+      document.getElementById('alias').value = direccion ? direccion.alias : '';
+      document.getElementById('direccion').value = direccion ? direccion.direccion : '';
+      document.getElementById('colonia').value = direccion ? direccion.colonia : '';
+      document.getElementById('referencias').value = direccion ? direccion.referencias : '';
+      document.getElementById('latitud').value = direccion ? direccion.latitud : '';
+      document.getElementById('longitud').value = direccion ? direccion.longitud : '';
+      document.getElementById('es_principal').checked = direccion ? Number(direccion.es_principal) === 1 : false;
+      modal.show();
+    }
+
+    document.getElementById('btn-nuevo').addEventListener('click', () => abrirModal(null));
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      mensaje.classList.add('d-none');
+      if (!form.reportValidity()) return;
+
+      const id = document.getElementById('direccion-id').value;
+      const datos = {
+        usuario_id: Number(selectorUsuario.value),
+        zona_id: Number(selectorZona.value),
+        alias: document.getElementById('alias').value.trim(),
+        direccion: document.getElementById('direccion').value.trim(),
+        colonia: document.getElementById('colonia').value.trim(),
+        referencias: document.getElementById('referencias').value.trim(),
+        latitud: Number(document.getElementById('latitud').value),
+        longitud: Number(document.getElementById('longitud').value),
+        es_principal: document.getElementById('es_principal').checked
+      };
+      if (!datos.usuario_id || !datos.zona_id || !datos.alias || !datos.direccion || !datos.colonia) {
+        mensaje.textContent = 'Completa los campos obligatorios y selecciona usuario y zona.';
+        mensaje.classList.remove('d-none');
+        return;
+      }
+
+      const boton = document.getElementById('btn-guardar');
+      boton.disabled = true;
+      try {
+        await api(id ? `/api/direcciones/${id}` : '/api/direcciones', {
+          method: id ? 'PUT' : 'POST',
+          body: JSON.stringify(datos)
+        });
+        modal.hide();
+        mostrarAviso(id ? 'Dirección actualizada.' : 'Dirección creada.');
+        await cargarDatos();
+      } catch (error) {
+        mensaje.textContent = error.message;
+        mensaje.classList.remove('d-none');
+      } finally {
+        boton.disabled = false;
+      }
+    });
+
+    tbody.addEventListener('click', async (e) => {
+      const boton = e.target.closest('button[data-accion]');
+      if (!boton) return;
+      const direccion = direcciones.find((item) => item.id === Number(boton.dataset.id));
+      if (!direccion) return;
+
+      if (boton.dataset.accion === 'editar') {
+        abrirModal(direccion);
+        return;
+      }
+      if (!confirm(`¿Eliminar la dirección "${direccion.alias}"?`)) return;
+
+      boton.disabled = true;
+      try {
+        await api(`/api/direcciones/${direccion.id}`, { method: 'DELETE' });
+        mostrarAviso('Dirección eliminada.');
+        await cargarDatos();
+      } catch (error) {
+        mostrarAviso(error.message, 'danger');
+      } finally {
+        boton.disabled = false;
+      }
+    });
+
+    cargarDatos();
+  </script>
+</body>
+</html>
