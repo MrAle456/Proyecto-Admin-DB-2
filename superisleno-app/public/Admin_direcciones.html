@@ -153,7 +153,7 @@
   <script src="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.17.1/browser/overlayscrollbars.browser.es6.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/admin-lte@4.10.4/dist/js/adminlte.min.js"></script>
   <script>
-    if (!localStorage.getItem('token') || localStorage.getItem('rol') !== 'admin') {
+    if (!localStorage.getItem('token') || !['admin', 'empleado'].includes(localStorage.getItem('rol'))) {
       window.location.href = '/login.html';
     }
 

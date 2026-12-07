@@ -17,6 +17,7 @@ app.use('/api/banco', require('./routes/banco'));
 app.use('/api/metodo', require('./routes/metodo'));
 app.use('/api/pagos', require('./routes/pagos'));
 app.use('/api/entregas', require('./routes/entregas'));
+app.use('/api/imagenes', require('./routes/imagenes'));
 app.use('/api/pedidos', require('./routes/pedidos'));
 
 

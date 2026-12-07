@@ -136,7 +136,7 @@
 
   <script>
     // ---------- Sesión ----------
-    if (!localStorage.getItem('token') || localStorage.getItem('rol') !== 'admin') {
+    if (!localStorage.getItem('token') || !['admin', 'empleado'].includes(localStorage.getItem('rol'))) {
       window.location.href = '/login.html';
     }
 
@@ -157,8 +157,7 @@
     const modal = new bootstrap.Modal(document.getElementById('modalBanco'));
     let bancos = [];
 
-    // ---------- Utilidades ----------
-    function esc(texto) {                       // evita que un dato se interprete como HTML
+    function esc(texto) {
       const d = document.createElement('div');
       d.textContent = texto ?? '';
       return d.innerHTML;
@@ -170,7 +169,6 @@
       setTimeout(() => aviso.classList.add('d-none'), 4000);
     }
 
-    // Todas las llamadas a la API pasan por aquí: agrega el token y maneja los errores
     async function api(url, opciones = {}) {
       const res = await fetch(url, {
         method: opciones.method || 'GET',

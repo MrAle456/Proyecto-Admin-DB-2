@@ -147,7 +147,7 @@
 
   <script>
     // ---------- Sesión ----------
-    if (!localStorage.getItem('token') || localStorage.getItem('rol') !== 'admin') {
+    if (!localStorage.getItem('token') || !['admin', 'empleado'].includes(localStorage.getItem('rol'))) {
       window.location.href = '/login.html';
     }
 

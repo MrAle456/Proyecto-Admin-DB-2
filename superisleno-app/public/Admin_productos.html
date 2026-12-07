@@ -64,7 +64,19 @@
               <div class="col-md-4 mb-3"><label for="unidad_medida" class="form-label">Unidad</label><select id="unidad_medida" class="form-select" required><option value="">Selecciona una unidad</option><option value="unidad">Unidad</option><option value="libra">Libra</option><option value="kg">Kilogramo</option><option value="litro">Litro</option></select></div>
               <div class="col-md-4 mb-3"><label for="stock" class="form-label">Stock</label><input id="stock" type="number" class="form-control" min="0" step="0.001" required></div>
               <div class="col-md-4 mb-3"><label for="stock_minimo" class="form-label">Stock mínimo</label><input id="stock_minimo" type="number" class="form-control" min="0" step="0.001" required></div>
-              <div class="col-md-8 mb-3"><label for="imagen_url" class="form-label">URL de imagen (opcional)</label><input id="imagen_url" type="url" class="form-control" maxlength="255"></div>
+
+              <!-- Imagen: se sube a Cloudflare R2 al elegir el archivo -->
+              <div class="col-12 mb-3">
+                <label for="imagen" class="form-label">Imagen (JPG, PNG o WEBP, máximo 3 MB)</label>
+                <input type="hidden" id="imagen_url">
+                <input type="file" class="form-control" id="imagen" accept="image/jpeg,image/png,image/webp">
+                <div class="mt-2 d-flex align-items-center gap-3">
+                  <img id="vista-previa" class="img-thumbnail d-none" style="max-height:120px" alt="Vista previa de la imagen">
+                  <button type="button" class="btn btn-sm btn-outline-secondary d-none" id="btn-quitar-imagen">Quitar imagen</button>
+                </div>
+                <div id="estado-imagen" class="form-text" aria-live="polite"></div>
+              </div>
+
               <div class="col-12 mb-3"><label for="descripcion" class="form-label">Descripción</label><textarea id="descripcion" class="form-control" rows="3"></textarea></div>
             </div>
           </form>
@@ -80,7 +92,7 @@
   <script src="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.17.1/browser/overlayscrollbars.browser.es6.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/admin-lte@4.10.4/dist/js/adminlte.min.js"></script>
   <script>
-    if (!localStorage.getItem('token') || localStorage.getItem('rol') !== 'admin') window.location.href = '/login.html';
+    if (!localStorage.getItem('token') || !['admin', 'empleado'].includes(localStorage.getItem('rol'))) window.location.href = '/login.html';
 
     const tbody = document.getElementById('productos-table-body');
     const aviso = document.getElementById('aviso');
@@ -88,13 +100,30 @@
     const form = document.getElementById('form-producto');
     const selectCategoria = document.getElementById('categoria_id');
     const modal = new bootstrap.Modal(document.getElementById('modalProducto'));
+    const btnGuardar = document.getElementById('btn-guardar');
+
+    // Elementos de la imagen
+    const inputImagen = document.getElementById('imagen');
+    const imagenUrl = document.getElementById('imagen_url');
+    const vistaPrevia = document.getElementById('vista-previa');
+    const btnQuitarImagen = document.getElementById('btn-quitar-imagen');
+    const estadoImagen = document.getElementById('estado-imagen');
+    const TIPOS_IMAGEN = ['image/jpeg', 'image/png', 'image/webp'];
+    const MAX_IMAGEN = 3 * 1024 * 1024; // 3 MB, igual que en el servidor
+
     let productos = [];
     let categorias = [];
+    let subiendo = false;
 
     function esc(valor) {
       const elemento = document.createElement('div');
       elemento.textContent = valor ?? '';
       return elemento.innerHTML;
+    }
+
+    // Para valores que van dentro de atributos HTML (src="...") también se escapan las comillas
+    function escAttr(valor) {
+      return esc(valor).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
     function mostrarAviso(texto, tipo = 'success') {
@@ -121,6 +150,83 @@
       return datos;
     }
 
+    // ---------- Imagen ----------
+    function mostrarImagen(url) {
+      if (url) {
+        vistaPrevia.src = url;
+        vistaPrevia.classList.remove('d-none');
+        btnQuitarImagen.classList.remove('d-none');
+      } else {
+        vistaPrevia.removeAttribute('src');
+        vistaPrevia.classList.add('d-none');
+        btnQuitarImagen.classList.add('d-none');
+      }
+    }
+
+    // Si la imagen subió bien pero no se puede mostrar, casi siempre es la configuración pública del bucket
+    vistaPrevia.addEventListener('error', () => {
+      if (!vistaPrevia.getAttribute('src')) return;
+      estadoImagen.textContent = 'La imagen se guardó, pero no se pudo mostrar. Revisa que el acceso público del bucket esté activo y que R2_PUBLIC_URL sea correcta.';
+    });
+
+    async function subirImagen(archivo) {
+      const datos = new FormData();
+      datos.append('imagen', archivo);                 // el campo debe llamarse "imagen"
+      const respuesta = await fetch('/api/imagenes', {
+        method: 'POST',
+        // No se pone Content-Type: el navegador lo agrega solo con FormData
+        headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` },
+        body: datos
+      });
+      if (respuesta.status === 401) {
+        localStorage.clear();
+        window.location.href = '/login.html';
+        throw new Error('La sesión venció');
+      }
+      const resultado = await respuesta.json().catch(() => ({}));
+      if (!respuesta.ok) throw new Error(resultado.error || `Error ${respuesta.status}`);
+      return resultado.url;
+    }
+
+    inputImagen.addEventListener('change', async () => {
+      const archivo = inputImagen.files[0];
+      if (!archivo) return;
+
+      if (!TIPOS_IMAGEN.includes(archivo.type)) {
+        estadoImagen.textContent = 'Formato no permitido. Usa JPG, PNG o WEBP.';
+        inputImagen.value = '';
+        return;
+      }
+      if (archivo.size > MAX_IMAGEN) {
+        estadoImagen.textContent = 'La imagen supera los 3 MB.';
+        inputImagen.value = '';
+        return;
+      }
+
+      subiendo = true;
+      btnGuardar.disabled = true;
+      estadoImagen.textContent = 'Subiendo imagen…';
+      try {
+        const url = await subirImagen(archivo);
+        imagenUrl.value = url;
+        mostrarImagen(url);
+        estadoImagen.textContent = 'Imagen subida correctamente.';
+      } catch (error) {
+        estadoImagen.textContent = error.message;
+      } finally {
+        subiendo = false;
+        btnGuardar.disabled = false;
+        inputImagen.value = '';                        // el archivo ya está en R2, solo se guarda la URL
+      }
+    });
+
+    btnQuitarImagen.addEventListener('click', () => {
+      imagenUrl.value = '';
+      mostrarImagen('');
+      estadoImagen.textContent = 'Imagen quitada. Se aplicará al guardar.';
+    });
+
+    // ---------- Datos ----------
     async function cargarDatos() {
       try {
         const [filas, categoriasAdmin] = await Promise.all([
@@ -150,7 +256,14 @@
       tbody.innerHTML = productos.map((producto) => `
         <tr class="${Number(producto.activo) ? '' : 'text-muted'}">
           <th scope="row">${producto.id}</th>
-          <td><div class="fw-semibold">${esc(producto.nombre)}</div><small>${esc(producto.sku)}</small></td>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              ${producto.imagen_url
+                ? `<img src="${escAttr(producto.imagen_url)}" alt="" width="40" height="40" class="rounded" style="object-fit:cover" loading="lazy">`
+                : '<div class="rounded bg-body-secondary" style="width:40px;height:40px"></div>'}
+              <div><div class="fw-semibold">${esc(producto.nombre)}</div><small>${esc(producto.sku)}</small></div>
+            </div>
+          </td>
           <td>${esc(producto.categoria_nombre)}</td>
           <td>L. ${Number(producto.precio).toFixed(2)}</td>
           <td>${Number(producto.stock).toFixed(3)}</td>
@@ -164,7 +277,12 @@
 
     function abrirModal(producto) {
       form.reset();
+      // form.reset() no limpia los campos ocultos: sin esto, un producto nuevo heredaría la imagen del anterior
+      imagenUrl.value = '';
+      mostrarImagen('');
+      estadoImagen.textContent = '';
       mensaje.classList.add('d-none');
+
       document.getElementById('producto-id').value = producto ? producto.id : '';
       document.getElementById('modalTitulo').textContent = producto ? 'Editar producto' : 'Agregar producto';
       if (producto) {
@@ -176,7 +294,8 @@
         document.getElementById('unidad_medida').value = producto.unidad_medida;
         document.getElementById('stock').value = producto.stock;
         document.getElementById('stock_minimo').value = producto.stock_minimo;
-        document.getElementById('imagen_url').value = producto.imagen_url || '';
+        imagenUrl.value = producto.imagen_url || '';
+        mostrarImagen(producto.imagen_url || '');
         document.getElementById('descripcion').value = producto.descripcion || '';
       }
       modal.show();
@@ -187,6 +306,11 @@
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       mensaje.classList.add('d-none');
+      if (subiendo) {
+        mensaje.textContent = 'Espera a que termine la subida de la imagen.';
+        mensaje.classList.remove('d-none');
+        return;
+      }
       if (!form.reportValidity()) return;
       const id = document.getElementById('producto-id').value;
       const productoActual = id ? productos.find((item) => item.id === Number(id)) : null;
@@ -199,11 +323,10 @@
         unidad_medida: document.getElementById('unidad_medida').value,
         stock: Number(document.getElementById('stock').value),
         stock_minimo: Number(document.getElementById('stock_minimo').value),
-        imagen_url: document.getElementById('imagen_url').value.trim(),
+        imagen_url: imagenUrl.value.trim(),
         descripcion: document.getElementById('descripcion').value.trim()
       };
-      const boton = document.getElementById('btn-guardar');
-      boton.disabled = true;
+      btnGuardar.disabled = true;
       try {
         await api(id ? `/api/productos/${id}` : '/api/productos', {
           method: id ? 'PUT' : 'POST',
@@ -216,7 +339,7 @@
         mensaje.textContent = error.message;
         mensaje.classList.remove('d-none');
       } finally {
-        boton.disabled = false;
+        btnGuardar.disabled = false;
       }
     });
 

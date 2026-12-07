@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Superisleño | Supermercado a domicilio en Roatán</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --verde: #2e7d32;
+      --verde-osc: #1f5c24;
+      --lima: #82c322;
+      --fondo: #f5f9f1;
+      --tarjeta: #ffffff;
+      --texto: #17251a;
+      --suave: #556657;
+      --linea: #dce6d4;
+      --alerta: #9a4a00;
+      --alerta-fondo: #fff1d6;
+    }
+    body {
+      font-family: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: var(--fondo);
+      color: var(--texto);
+    }
+    :focus-visible { outline: 3px solid var(--lima); outline-offset: 2px; }
+
+    /* ---------- Encabezado ---------- */
+    .barra { position: sticky; top: 0; z-index: 1030; background: #fff; border-bottom: 1px solid var(--linea); }
+    .barra-interior {
+      display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px;
+      align-items: center; padding: 10px 0;
+    }
+    .marca { display: flex; align-items: center; gap: 8px; color: var(--verde-osc); font-weight: 800; font-size: 1.35rem; text-decoration: none; }
+    .marca i { color: var(--verde); font-size: 1.6rem; }
+    .buscador { position: relative; max-width: 520px; width: 100%; justify-self: center; }
+    .buscador i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--suave); }
+    .buscador input {
+      width: 100%; padding: 10px 14px 10px 40px; border: 1px solid var(--linea);
+      border-radius: 999px; background: var(--fondo); font: inherit; color: var(--texto);
+    }
+    .acciones { display: flex; align-items: center; gap: 10px; justify-self: end; }
+    .acciones a, .btn-texto { color: var(--verde-osc); font-weight: 700; text-decoration: none; background: none; border: 0; padding: 4px 6px; font: inherit; }
+    .acciones a:hover, .btn-texto:hover { text-decoration: underline; }
+    .btn-carrito {
+      display: inline-flex; align-items: center; gap: 8px; border: 0; cursor: pointer;
+      background: var(--verde); color: #fff; font: inherit; font-weight: 700;
+      padding: 9px 16px; border-radius: 999px;
+    }
+    .btn-carrito:hover { background: var(--verde-osc); }
+    #badge-carrito {
+      min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px;
+      background: #fff; color: var(--verde-osc); font-size: .8rem; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    @media (max-width: 767px) {
+      .barra-interior { grid-template-columns: minmax(0, 1fr) auto; }
+      .buscador { grid-column: 1 / -1; grid-row: 2; max-width: none; }
+    }
+
+    /* ---------- Portada ---------- */
+    .portada {
+      margin-top: 20px; padding: 28px; border-radius: 18px; color: #fff;
+      background: linear-gradient(135deg, var(--verde-osc) 0%, var(--verde) 65%, #3f9a2b 100%);
+    }
+    .portada h1 { font-size: clamp(1.5rem, 4vw, 2.2rem); font-weight: 800; margin: 0 0 6px; max-width: 620px; }
+    .portada p { margin: 0 0 16px; max-width: 520px; font-size: 1.05rem; }
+    .datos { display: flex; flex-wrap: wrap; gap: 8px; }
+    .datos span { background: rgba(255,255,255,.16); border-radius: 999px; padding: 5px 12px; font-size: .9rem; font-weight: 600; }
+
+    /* ---------- Categorías ---------- */
+    .categorias { display: flex; gap: 8px; overflow-x: auto; padding: 18px 2px 8px; scrollbar-width: thin; }
+    .chip {
+      flex: none; border: 1px solid var(--linea); background: #fff; color: var(--texto);
+      font: inherit; font-weight: 700; padding: 7px 16px; border-radius: 999px; cursor: pointer;
+    }
+    .chip:hover { border-color: var(--verde); }
+    .chip[aria-pressed="true"] { background: var(--verde); border-color: var(--verde); color: #fff; }
+    .resumen { color: var(--suave); font-size: .92rem; margin: 6px 2px 14px; }
+
+    /* ---------- Productos ---------- */
+    .prod { background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 14px; overflow: hidden; height: 100%; display: flex; flex-direction: column; }
+    .prod-img { position: relative; aspect-ratio: 4 / 3; background: #edf3e6; }
+    .prod-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .sin-foto { width: 100%; height: 100%; display: grid; place-items: center; color: #9db39a; font-size: 2.4rem; }
+    .poco { position: absolute; top: 8px; left: 8px; background: var(--alerta-fondo); color: var(--alerta); font-size: .75rem; font-weight: 800; padding: 2px 9px; border-radius: 999px; }
+    .prod-cuerpo { padding: 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .prod-nombre { font-size: .98rem; font-weight: 700; line-height: 1.25; margin: 0; min-height: 2.5em; }
+    .prod-precio { margin: 0; color: var(--verde-osc); }
+    .prod-precio strong { font-size: 1.15rem; font-weight: 800; }
+    .prod-precio span { color: var(--suave); font-size: .85rem; }
+    .accion { margin-top: auto; }
+
+    .btn-verde { background: var(--verde); border: 0; color: #fff; font-weight: 700; padding: 9px 14px; border-radius: 10px; }
+    .btn-verde:hover:not(:disabled) { background: var(--verde-osc); color: #fff; }
+    .btn-verde:disabled { background: #a9bfa6; color: #fff; }
+
+    .stepper { display: flex; align-items: center; justify-content: space-between; border: 1.5px solid var(--verde); border-radius: 10px; overflow: hidden; }
+    .stepper button { width: 42px; height: 40px; border: 0; background: #fff; color: var(--verde-osc); font-size: 1.2rem; font-weight: 800; cursor: pointer; }
+    .stepper button:hover:not(:disabled) { background: #e8f3e3; }
+    .stepper button:disabled { color: #b4c4b1; cursor: not-allowed; }
+    .stepper output { font-weight: 800; font-size: .95rem; text-align: center; flex: 1; }
+    .stepper-sm button { width: 34px; height: 32px; }
+
+    .estado { text-align: center; color: var(--suave); padding: 48px 12px; }
+    .estado i { font-size: 2.2rem; display: block; margin-bottom: 8px; }
+
+    /* ---------- Carrito ---------- */
+    .lista-carrito { overflow-y: auto; }
+    .linea { display: grid; grid-template-columns: 56px 1fr auto; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--linea); }
+    .linea-foto { width: 56px; height: 56px; border-radius: 10px; overflow: hidden; background: #edf3e6; }
+    .linea-foto img { width: 100%; height: 100%; object-fit: cover; }
+    .linea-foto .sin-foto { font-size: 1.4rem; }
+    .linea-nombre { font-weight: 700; line-height: 1.2; }
+    .linea-precio { color: var(--suave); font-size: .85rem; margin-bottom: 6px; }
+    .linea-der { display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; }
+    .btn-quitar { border: 0; background: none; color: var(--suave); padding: 4px; cursor: pointer; border-radius: 6px; }
+    .btn-quitar:hover { color: #b3261e; background: #fdecea; }
+    .pie-carrito { border-top: 1px solid var(--linea); padding: 16px; background: #fff; }
+    .pie-carrito .total { font-size: 1.15rem; }
+    .nota { color: var(--suave); font-size: .85rem; margin: 6px 0 12px; }
+    .carrito-vacio { text-align: center; color: var(--suave); padding: 56px 20px; }
+    .carrito-vacio i { font-size: 2.6rem; display: block; margin-bottom: 8px; }
+
+    footer { color: var(--suave); font-size: .9rem; padding: 32px 0; text-align: center; }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .prod { transition: box-shadow .15s ease, transform .15s ease; }
+      .prod:hover { box-shadow: 0 6px 18px rgba(31, 92, 36, .12); transform: translateY(-2px); }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="barra">
+    <div class="container barra-interior">
+      <a href="tienda.html" class="marca"><i class="bi bi-basket2-fill" aria-hidden="true"></i> Superisleño</a>
+
+      <div class="buscador">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <input id="buscar" type="search" placeholder="Buscar productos" aria-label="Buscar productos" autocomplete="off">
+      </div>
+
+      <div class="acciones">
+        <span id="zona-sesion"></span>
+        <button type="button" class="btn-carrito" data-bs-toggle="offcanvas" data-bs-target="#panelCarrito"
+                aria-controls="panelCarrito" id="btn-abrir-carrito" aria-label="Abrir carrito">
+          <i class="bi bi-cart3" aria-hidden="true"></i>
+          <span class="d-none d-sm-inline">Carrito</span>
+          <span id="badge-carrito">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="portada" aria-label="Bienvenida">
+      <h1>Tu supermercado en la isla, a domicilio</h1>
+      <p>Elige tus productos, arma tu carrito y recíbelos en tu casa.</p>
+      <div class="datos">
+        <span><i class="bi bi-truck" aria-hidden="true"></i> Entrega a domicilio</span>
+        <span><i class="bi bi-cash-coin" aria-hidden="true"></i> Paga en efectivo o transferencia</span>
+        <span><i class="bi bi-geo-alt" aria-hidden="true"></i> Pedido mínimo según tu zona</span>
+      </div>
+    </section>
+
+    <nav class="categorias" id="categorias" aria-label="Categorías"></nav>
+    <p class="resumen" id="resumen" aria-live="polite"></p>
+
+    <section id="productos" class="row g-3" aria-label="Productos">
+      <div class="estado"><i class="bi bi-hourglass-split" aria-hidden="true"></i> Cargando productos…</div>
+    </section>
+  </main>
+
+  <footer>&copy; 2026 Superisleño · Roatán, Honduras</footer>
+
+  <!-- Carrito -->
+  <div class="offcanvas offcanvas-end" tabindex="-1" id="panelCarrito" aria-labelledby="tituloCarrito">
+    <div class="offcanvas-header border-bottom">
+      <h2 class="offcanvas-title fs-5 fw-bold" id="tituloCarrito">Tu carrito</h2>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Cerrar carrito"></button>
+    </div>
+    <div class="offcanvas-body p-0 d-flex flex-column">
+      <ul id="lista-carrito" class="lista-carrito list-unstyled m-0 flex-grow-1"></ul>
+      <div class="pie-carrito">
+        <div class="d-flex justify-content-between total"><span>Subtotal</span><strong id="subtotal">L 0.00</strong></div>
+        <p class="nota">El costo de envío se calcula según tu zona al finalizar el pedido.</p>
+        <button type="button" id="btn-finalizar" class="btn btn-verde w-100" disabled>Finalizar pedido</button>
+        <button type="button" id="btn-vaciar" class="btn btn-link text-secondary w-100 mt-1" disabled>Vaciar carrito</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container position-fixed bottom-0 start-50 translate-middle-x p-3" id="avisos"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/carrito.js"></script>
+  <script>
+    // ---------- Utilidades ----------
+    const contenedor = document.getElementById('productos');
+    const zonaCategorias = document.getElementById('categorias');
+    const resumen = document.getElementById('resumen');
+    const inputBuscar = document.getElementById('buscar');
+    const listaCarrito = document.getElementById('lista-carrito');
+    const UNIDADES = { unidad: 'c/u', libra: 'lb', kg: 'kg', litro: 'litro' };
+
+    let productos = [];
+    let categorias = [];
+    let categoriaActiva = '';
+    let termino = '';
+
+    function esc(valor) {
+      const d = document.createElement('div');
+      d.textContent = valor ?? '';
+      return d.innerHTML;
+    }
+    function escAttr(valor) {
+      return esc(valor).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function normalizar(texto) {                      // búsqueda sin tildes ni mayúsculas
+      return String(texto || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    }
+    function cantidadTexto(n) {
+      return Number(n).toLocaleString('es-HN', { maximumFractionDigits: 3 });
+    }
+    function unidadTexto(u) {
+      return UNIDADES[u] || u;
+    }
+    function porId(id) {
+      return productos.find((p) => Number(p.id) === Number(id));
+    }
+
+    function avisar(texto, tipo = 'success') {
+      const advertencia = tipo === 'warning';
+      const el = document.createElement('div');
+      el.className = `toast align-items-center border-0 text-bg-${advertencia ? 'warning' : 'success'}`;
+      el.setAttribute('role', 'status');
+      el.setAttribute('aria-live', 'polite');
+      el.setAttribute('aria-atomic', 'true');
+      el.innerHTML = `<div class="d-flex"><div class="toast-body">${esc(texto)}</div>
+        <button type="button" class="btn-close ${advertencia ? '' : 'btn-close-white'} me-2 m-auto" data-bs-dismiss="toast" aria-label="Cerrar"></button></div>`;
+      document.getElementById('avisos').appendChild(el);
+      el.addEventListener('hidden.bs.toast', () => el.remove());
+      new bootstrap.Toast(el, { delay: 2400 }).show();
+    }
+
+    // Si una imagen no carga, se reemplaza por un ícono
+    document.addEventListener('error', (e) => {
+      const img = e.target;
+      if (img.tagName !== 'IMG' || !img.closest('.prod-img, .linea-foto')) return;
+      const marcador = document.createElement('div');
+      marcador.className = 'sin-foto';
+      marcador.innerHTML = '<i class="bi bi-basket2" aria-hidden="true"></i>';
+      img.replaceWith(marcador);
+    }, true);
+
+    // ---------- Sesión ----------
+    function pintarSesion() {
+      const zona = document.getElementById('zona-sesion');
+      const token = localStorage.getItem('token');
+      if (!token) {
+        zona.innerHTML = '<a href="login.html">Iniciar sesión</a>';
+        return;
+      }
+      const nombre = localStorage.getItem('nombre') || '';
+      const esAdmin = localStorage.getItem('rol') === 'admin';
+      zona.innerHTML = `<span class="d-none d-md-inline">Hola, ${esc(nombre)}</span>
+        ${esAdmin ? '<a href="Admin_usuario.html">Panel</a>' : ''}
+        <button type="button" class="btn-texto" id="btn-salir">Salir</button>`;
+      document.getElementById('btn-salir').addEventListener('click', () => {
+        // Se quitan solo las claves de sesión para no borrar el carrito
+        ['token', 'rol', 'nombre'].forEach((k) => localStorage.removeItem(k));
+        pintarSesion();
+      });
+    }
+
+    // ---------- Categorías y productos ----------
+    function pintarCategorias() {
+      const chips = [{ id: '', nombre: 'Todas' }, ...categorias];
+      zonaCategorias.innerHTML = chips.map((c) =>
+        `<button type="button" class="chip" data-categoria="${escAttr(c.id)}"
+                 aria-pressed="${String(c.id) === String(categoriaActiva)}">${esc(c.nombre)}</button>`).join('');
+    }
+
+    function filtrar() {
+      const t = normalizar(termino.trim());
+      return productos.filter((p) =>
+        (!categoriaActiva || Number(p.categoria_id) === Number(categoriaActiva)) &&
+        (!t || normalizar(p.nombre).includes(t)));
+    }
+
+    function accionHTML(p) {
+      const enCarrito = Carrito.buscar(p.id);
+      if (!enCarrito) {
+        return `<button type="button" class="btn btn-verde w-100" data-accion="agregar" data-id="${p.id}">
+                  <i class="bi bi-cart-plus" aria-hidden="true"></i> Agregar</button>`;
+      }
+      const enMaximo = enCarrito.cantidad >= Number(p.stock);
+      return `<div class="stepper">
+                <button type="button" data-accion="menos" data-id="${p.id}" aria-label="Quitar uno de ${escAttr(p.nombre)}">&minus;</button>
+                <output>${cantidadTexto(enCarrito.cantidad)} ${esc(unidadTexto(p.unidad_medida))}</output>
+                <button type="button" data-accion="mas" data-id="${p.id}" aria-label="Agregar uno de ${escAttr(p.nombre)}" ${enMaximo ? 'disabled' : ''}>+</button>
+              </div>`;
+    }
+
+    function pintarProductos() {
+      const lista = filtrar();
+      resumen.textContent = `${lista.length} producto${lista.length === 1 ? '' : 's'}`;
+
+      if (!lista.length) {
+        contenedor.innerHTML = `<div class="estado"><i class="bi bi-search" aria-hidden="true"></i>
+          No encontramos productos con ese filtro.<br>
+          <button type="button" class="btn btn-link" id="btn-limpiar">Ver todos los productos</button></div>`;
+        return;
+      }
+
+      contenedor.innerHTML = lista.map((p) => {
+        const pocas = Number(p.stock) <= Math.max(Number(p.stock_minimo) || 0, 0) && Number(p.stock) > 0;
+        return `<div class="col-6 col-md-4 col-lg-3">
+          <article class="prod">
+            <div class="prod-img">
+              ${p.imagen_url
+                ? `<img src="${escAttr(p.imagen_url)}" alt="${escAttr(p.nombre)}" loading="lazy">`
+                : '<div class="sin-foto"><i class="bi bi-basket2" aria-hidden="true"></i></div>'}
+              ${pocas ? '<span class="poco">Últimas unidades</span>' : ''}
+            </div>
+            <div class="prod-cuerpo">
+              <h3 class="prod-nombre">${esc(p.nombre)}</h3>
+              <p class="prod-precio"><strong>${Carrito.dinero(Number(p.precio))}</strong> <span>/ ${esc(unidadTexto(p.unidad_medida))}</span></p>
+              <div class="accion" data-id="${p.id}">${accionHTML(p)}</div>
+            </div>
+          </article>
+        </div>`;
+      }).join('');
+    }
+
+    // Solo se redibujan los botones de agregar / cantidad, no toda la lista
+    function pintarAcciones() {
+      contenedor.querySelectorAll('.accion').forEach((div) => {
+        const p = porId(div.dataset.id);
+        if (p) div.innerHTML = accionHTML(p);
+      });
+    }
+
+    async function cargar() {
+      contenedor.innerHTML = '<div class="estado"><i class="bi bi-hourglass-split" aria-hidden="true"></i> Cargando productos…</div>';
+      try {
+        const [rp, rc] = await Promise.all([fetch('/api/productos'), fetch('/api/categorias')]);
+        if (!rp.ok) throw new Error('HTTP ' + rp.status);
+        productos = await rp.json();
+        categorias = rc.ok ? await rc.json() : [];
+
+        const cambios = Carrito.sincronizar(productos);   // quita agotados y actualiza precios
+        if (cambios.quitados.length)
+          avisar(`Se quitaron del carrito por no estar disponibles: ${cambios.quitados.join(', ')}`, 'warning');
+        else if (cambios.ajustados.length)
+          avisar(cambios.ajustados[0], 'warning');
+
+        pintarCategorias();
+        pintarProductos();
+      } catch (error) {
+        console.error(error);
+        resumen.textContent = '';
+        contenedor.innerHTML = `<div class="estado"><i class="bi bi-wifi-off" aria-hidden="true"></i>
+          No se pudieron cargar los productos.<br>
+          <button type="button" class="btn btn-verde mt-2" id="btn-reintentar">Reintentar</button></div>`;
+      }
+    }
+
+    // ---------- Carrito ----------
+    function pintarCarrito() {
+      const items = Carrito.obtener();
+      const total = Carrito.dinero(Carrito.subtotal());
+      document.getElementById('subtotal').textContent = total;
+      document.getElementById('badge-carrito').textContent = items.length;
+      document.getElementById('btn-abrir-carrito').setAttribute('aria-label',
+        `Abrir carrito, ${items.length} producto${items.length === 1 ? '' : 's'}`);
+      document.getElementById('btn-finalizar').disabled = items.length === 0;
+      document.getElementById('btn-vaciar').disabled = items.length === 0;
+
+      if (!items.length) {
+        listaCarrito.innerHTML = `<li class="carrito-vacio"><i class="bi bi-cart" aria-hidden="true"></i>
+          Tu carrito está vacío.<br>Agrega productos para empezar.</li>`;
+        return;
+      }
+
+      listaCarrito.innerHTML = items.map((i) => `
+        <li class="linea">
+          <div class="linea-foto">
+            ${i.imagen_url
+              ? `<img src="${escAttr(i.imagen_url)}" alt="" loading="lazy">`
+              : '<div class="sin-foto"><i class="bi bi-basket2" aria-hidden="true"></i></div>'}
+          </div>
+          <div>
+            <div class="linea-nombre">${esc(i.nombre)}</div>
+            <div class="linea-precio">${Carrito.dinero(i.precio)} / ${esc(unidadTexto(i.unidad_medida))}</div>
+            <div class="stepper stepper-sm">
+              <button type="button" data-accion="menos" data-id="${i.id}" aria-label="Quitar uno de ${escAttr(i.nombre)}">&minus;</button>
+              <output>${cantidadTexto(i.cantidad)} ${esc(unidadTexto(i.unidad_medida))}</output>
+              <button type="button" data-accion="mas" data-id="${i.id}" aria-label="Agregar uno de ${escAttr(i.nombre)}" ${i.cantidad >= i.stock ? 'disabled' : ''}>+</button>
+            </div>
+          </div>
+          <div class="linea-der">
+            <strong>${Carrito.dinero(Math.round(i.precio * i.cantidad * 100) / 100)}</strong>
+            <button type="button" class="btn-quitar" data-accion="quitar" data-id="${i.id}" aria-label="Quitar ${escAttr(i.nombre)} del carrito">
+              <i class="bi bi-trash3" aria-hidden="true"></i></button>
+          </div>
+        </li>`).join('');
+    }
+
+    function ejecutarAccion(boton) {
+      const id = Number(boton.dataset.id);
+      let resultado;
+      switch (boton.dataset.accion) {
+        case 'agregar': {
+          const p = porId(id);
+          if (!p) return;
+          resultado = Carrito.agregar(p);
+          if (resultado.ok) avisar(`${p.nombre} agregado al carrito`);
+          break;
+        }
+        case 'mas':    resultado = Carrito.sumar(id, 1); break;
+        case 'menos':  resultado = Carrito.sumar(id, -1); break;
+        case 'quitar': resultado = Carrito.quitar(id); break;
+      }
+      if (resultado && resultado.mensaje) avisar(resultado.mensaje, 'warning');
+    }
+
+    // ---------- Eventos ----------
+    window.addEventListener('carrito:cambio', () => {
+      pintarAcciones();
+      pintarCarrito();
+    });
+
+    contenedor.addEventListener('click', (e) => {
+      const boton = e.target.closest('button');
+      if (!boton) return;
+      if (boton.id === 'btn-limpiar') {
+        categoriaActiva = '';
+        termino = '';
+        inputBuscar.value = '';
+        pintarCategorias();
+        pintarProductos();
+        return;
+      }
+      if (boton.id === 'btn-reintentar') { cargar(); return; }
+      if (boton.dataset.accion) ejecutarAccion(boton);
+    });
+
+    listaCarrito.addEventListener('click', (e) => {
+      const boton = e.target.closest('button[data-accion]');
+      if (boton) ejecutarAccion(boton);
+    });
+
+    zonaCategorias.addEventListener('click', (e) => {
+      const chip = e.target.closest('.chip');
+      if (!chip) return;
+      categoriaActiva = chip.dataset.categoria;
+      pintarCategorias();
+      pintarProductos();
+    });
+
+    let temporizador;
+    inputBuscar.addEventListener('input', () => {
+      clearTimeout(temporizador);
+      temporizador = setTimeout(() => {
+        termino = inputBuscar.value;
+        pintarProductos();
+      }, 200);
+    });
+
+    document.getElementById('btn-vaciar').addEventListener('click', () => {
+      if (confirm('¿Vaciar todo el carrito?')) Carrito.vaciar();
+    });
+
+    document.getElementById('btn-finalizar').addEventListener('click', () => {
+      if (!Carrito.cantidadLineas()) return;
+      if (!localStorage.getItem('token')) {
+        avisar('Inicia sesión para finalizar tu pedido', 'warning');
+        setTimeout(() => { window.location.href = 'login.html'; }, 900);
+        return;
+      }
+      window.location.href = 'checkout.html';       // siguiente pantalla a construir
+    });
+
+    // ---------- Inicio ----------
+    pintarSesion();
+    pintarCarrito();
+    cargar();
+  </script>
+</body>
+</html>

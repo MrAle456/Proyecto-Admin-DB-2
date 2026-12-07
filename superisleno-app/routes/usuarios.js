@@ -12,7 +12,8 @@ console.log(typeof auth, typeof admin);   // ambos deben decir "function"
 router.get('/' ,async (req, res) => {
 
     try{
-        const [rows] = await pool.query('SELECT * FROM usuarios');
+        const [rows] = await pool.query(
+            'SELECT id, nombre, apellido, correo, telefono, rol, activo, fecha_registro FROM usuarios');
         res.json(rows);
     }catch(err){
         console.error(err);
@@ -23,7 +24,8 @@ router.get('/' ,async (req, res) => {
 /*con los permisoss de administrador */
 router.get('/admin', auth, admin, async (req, res) => {
     try{
-        const [rows] = await pool.query('SELECT * FROM superisleno.usuarios WHERE activo = 1');
+        const [rows] = await pool.query(
+            'SELECT id, nombre, apellido, correo, telefono, rol, activo, fecha_registro FROM superisleno.usuarios WHERE activo = 1');
         res.json(rows);
     }
     catch(err){
@@ -35,6 +37,8 @@ router.get('/admin', auth, admin, async (req, res) => {
 router.post('/', async (req, res) => {
   try {
     const { nombre, apellido, correo, telefono, password } = req.body;
+    if (req.user.rol !== 'admin' && req.body.rol !== 'cliente')
+      return res.status(403).json({ error: 'Solo un administrador puede asignar roles de empleado o administrador' });
     const rol = ROLES.includes(req.body.rol) ? req.body.rol : 'cliente';
 
     if (!nombre || !apellido || !correo || !password)
@@ -67,8 +71,16 @@ router.put('/:id', async (req, res) => {
     if (!nombre || !apellido || !correo)
       return res.status(400).json({ error: 'Nombre, apellido y correo son obligatorios' });
     if (!ROLES.includes(rol)) return res.status(400).json({ error: 'Rol inválido' });
-    if (id === req.user.id && rol !== 'admin')
-      return res.status(400).json({ error: 'No puedes quitarte el rol de administrador' });
+    if (req.user.rol !== 'admin') {
+      const [[usuarioActual]] = await pool.query('SELECT rol FROM usuarios WHERE id = ?', [id]);
+      if (!usuarioActual) return res.status(404).json({ error: 'Usuario no encontrado' });
+      if (usuarioActual.rol !== 'cliente' && id !== req.user.id)
+        return res.status(403).json({ error: 'Solo un administrador puede modificar cuentas de empleados o administradores' });
+      if (usuarioActual.rol !== rol)
+        return res.status(403).json({ error: 'Solo un administrador puede cambiar roles' });
+    }
+    if (id === req.user.id && rol !== req.user.rol)
+      return res.status(400).json({ error: 'No puedes cambiar tu propio rol' });
 
     const campos = ['nombre = ?', 'apellido = ?', 'correo = ?', 'telefono = ?', 'rol = ?'];
     const params = [nombre.trim(), apellido.trim(), correo.trim().toLowerCase(), telefono || null, rol];
@@ -101,6 +113,12 @@ router.patch('/:id/estado', async (req, res) => {
     if (!Number.isInteger(id)) return res.status(400).json({ error: 'Id inválido' });
     if (id === req.user.id && !activo)
       return res.status(400).json({ error: 'No puedes desactivar tu propia cuenta' });
+    if (req.user.rol !== 'admin') {
+      const [[usuarioActual]] = await pool.query('SELECT rol FROM usuarios WHERE id = ?', [id]);
+      if (!usuarioActual) return res.status(404).json({ error: 'Usuario no encontrado' });
+      if (usuarioActual.rol !== 'cliente')
+        return res.status(403).json({ error: 'Solo un administrador puede modificar cuentas de empleados o administradores' });
+    }
 
     const [r] = await pool.query('UPDATE usuarios SET activo = ? WHERE id = ?', [activo, id]);
     if (r.affectedRows === 0) return res.status(404).json({ error: 'Usuario no encontrado' });
@@ -118,6 +136,12 @@ router.delete('/:id', async (req, res) => {
     if (!Number.isInteger(id)) return res.status(400).json({ error: 'Id inválido' });
     if (id === req.user.id)
       return res.status(400).json({ error: 'No puedes eliminar tu propia cuenta' });
+    if (req.user.rol !== 'admin') {
+      const [[usuarioActual]] = await pool.query('SELECT rol FROM usuarios WHERE id = ?', [id]);
+      if (!usuarioActual) return res.status(404).json({ error: 'Usuario no encontrado' });
+      if (usuarioActual.rol !== 'cliente')
+        return res.status(403).json({ error: 'Solo un administrador puede modificar cuentas de empleados o administradores' });
+    }
 
     const [r] = await pool.query('UPDATE usuarios SET activo = 0 WHERE id = ?', [id]);
     if (r.affectedRows === 0) return res.status(404).json({ error: 'Usuario no encontrado' });

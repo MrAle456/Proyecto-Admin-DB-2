@@ -1,5 +1,5 @@
 module.exports = (req, res, next) => {
-  if (req.user?.rol !== 'admin')
-    return res.status(403).json({ error: 'Acceso solo para administradores' });
+  if (!['admin', 'empleado'].includes(req.user?.rol))
+    return res.status(403).json({ error: 'Acceso solo para empleados y administradores' });
   next();
 };
