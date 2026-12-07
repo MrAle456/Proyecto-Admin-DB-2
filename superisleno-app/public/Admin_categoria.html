@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Administrar categorías</title>
+
+  <!-- AdminLTE 4 + Bootstrap 5.3 (CSS) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.17.1/styles/overlayscrollbars.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@4.10.4/dist/css/adminlte.min.css" />
+</head>
+
+<body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+  <div class="app-wrapper">
+
+    <!-- Header -->
+    <nav class="app-header navbar navbar-expand bg-body">
+      <div class="container-fluid">
+        <ul class="navbar-nav">
+          <li class="nav-item">
+            <a class="nav-link" data-lte-toggle="sidebar" href="#" role="button">
+              <i class="bi bi-list"></i>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </nav>
+
+    <!-- Sidebar -->
+    <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+      <div class="sidebar-brand">
+        <a href="#" class="brand-link">
+          <span class="brand-text fw-light">Superisleño</span>
+        </a>
+      </div>
+      <div class="sidebar-wrapper">
+        <nav class="mt-2" aria-label="Main navigation">
+          <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview">
+            <li class="nav-item">
+              <a href="Admin_usuario.html" class="nav-link">
+                <i class="nav-icon bi bi-people"></i>
+                <p>Usuarios</p>
+              </a>
+            </li>
+
+            <li class="nav-item">
+              <a href="Admin_categoria.html" class="nav-link active">
+                <i class="bi bi-shop"></i>
+                <p>Categorias</p>
+              </a>
+            </li>
+
+            <li class="nav-item">
+              <a href="#" class="nav-link">
+                <i class="bi bi-basket3"></i>
+                <p>Productos</p>
+              </a>
+            </li>
+
+            <li class="nav-item">
+              <a href="Admin_zonas_entrega.html" class="nav-link">
+                <i class="bi bi-map"></i>
+                <p>Zonas de Entrega</p>
+              </a>
+            </li>
+
+            <li class="nav-item">
+              <a href="Admin_banco.html" class="nav-link active">
+                <i class="bi bi-bank"></i>
+                <p>Bancos</p>
+              </a>
+            </li>
+
+            <li class="nav-item">
+              <a href="#" class="nav-link">
+                <i class="bi bi-cart4"></i>
+                <p>Pedidos</p>
+              </a>
+            </li>
+
+
+
+
+            <li class="nav-item">
+              <a href="#" class="nav-link" id="btn-cerrar-sesion">
+                <i class="nav-icon bi bi-box-arrow-right"></i>
+                <p>Cerrar sesión</p>
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </aside>
+
+    <!-- Contenido -->
+    <main class="app-main">
+      <div class="app-content-header">
+        <div class="container-fluid">
+          <h3 class="mb-0">Categorías</h3>
+        </div>
+      </div>
+
+      <div class="app-content">
+        <div class="container-fluid">
+          <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <h5 class="card-title mb-0">Lista de categorías</h5>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-nuevo">
+                <i class="bi bi-plus-lg"></i> Agregar categoría
+              </button>
+            </div>
+
+            <div class="card-body">
+              <div id="aviso" class="alert d-none" role="alert"></div>
+
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                  <thead>
+                    <tr>
+                      <th scope="col">#</th>
+                      <th scope="col">Nombre</th>
+                      <th scope="col">Activo</th>
+                      <th scope="col">Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody id="categorias-table-body">
+                    <tr><td colspan="4" class="text-center text-muted py-4">Cargando categorías…</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Modal: sirve para crear y para editar -->
+    <div class="modal fade" id="modalCategoria" tabindex="-1" aria-labelledby="modalTitulo" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h1 class="modal-title fs-5" id="modalTitulo">Agregar categoría</h1>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          </div>
+
+          <div class="modal-body">
+            <div id="mensaje" class="alert alert-danger d-none" role="alert"></div>
+
+            <form id="form-categoria" novalidate>
+              <input type="hidden" id="categoria-id" value="">
+
+              <div class="mb-3">
+                <label for="nombre" class="form-label">Nombre</label>
+                <input type="text" class="form-control" id="nombre" placeholder="Ingrese el nombre" required>
+              </div>
+
+            </form>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-primary" form="form-categoria" id="btn-guardar">Guardar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <div class="container-fluid">
+        <p class="mb-0 text-muted">&copy; 2026 - Superisleño</p>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Bootstrap + Popper + AdminLTE (JS). Van ANTES de nuestro script porque usamos "bootstrap.Modal" -->
+  <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.17.1/browser/overlayscrollbars.browser.es6.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/admin-lte@4.10.4/dist/js/adminlte.min.js"></script>
+
+  <script>
+    // ---------- Sesión ----------
+    if (!localStorage.getItem('token') || localStorage.getItem('rol') !== 'admin') {
+      window.location.href = '/login.html';
+    }
+
+    function cerrarSesion() {
+      localStorage.clear();
+      window.location.href = '/login.html';
+    }
+    document.getElementById('btn-cerrar-sesion').addEventListener('click', (e) => {
+      e.preventDefault();
+      cerrarSesion();
+    });
+
+    // ---------- Elementos y estado ----------
+    const tbody = document.getElementById('categorias-table-body');
+    const aviso = document.getElementById('aviso');
+    const mensaje = document.getElementById('mensaje');
+    const form = document.getElementById('form-categoria');
+    const modal = new bootstrap.Modal(document.getElementById('modalCategoria'));
+    let categorias = [];
+
+    // ---------- Utilidades ----------
+    function esc(texto) {                       // evita que un dato se interprete como HTML
+      const d = document.createElement('div');
+      d.textContent = texto ?? '';
+      return d.innerHTML;
+    }
+
+    function mostrarAviso(texto, tipo = 'success') {
+      aviso.className = `alert alert-${tipo}`;
+      aviso.textContent = texto;
+      setTimeout(() => aviso.classList.add('d-none'), 4000);
+    }
+
+    // Todas las llamadas a la API pasan por aquí: agrega el token y maneja los errores
+    async function api(url, opciones = {}) {
+      const res = await fetch(url, {
+        method: opciones.method || 'GET',
+        body: opciones.body,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + localStorage.getItem('token')
+        }
+      });
+      if (res.status === 401) { cerrarSesion(); throw new Error('Sesión vencida'); }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Error ' + res.status);
+      return data;
+    }
+
+    // ---------- Listar ----------
+    async function cargarCategorias() {
+      try {
+        categorias = await api('/api/categorias/admin');
+        pintarTabla();
+      } catch (e) {
+        tbody.innerHTML = `<tr><td colspan="4" class="text-center text-danger py-4">${esc(e.message)}</td></tr>`;
+      }
+    }
+
+    function pintarTabla() {
+      if (categorias.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-4">No hay categorías registradas.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = categorias.map(c => `
+        <tr class="${c.activa ? '' : 'text-muted'}">
+          <th scope="row">${c.id}</th>
+          <td>${esc(c.nombre)}</td>
+          <td><span class="badge ${c.activa ? 'text-bg-success' : 'text-bg-secondary'}">
+                ${c.activa ? 'Activo' : 'Inactivo'}</span></td>
+          <td class="text-nowrap">
+            <button type="button" class="btn btn-sm btn-outline-primary" data-accion="editar" data-id="${c.id}">Editar</button>
+            <button type="button" class="btn btn-sm ${c.activa ? 'btn-outline-danger' : 'btn-outline-success'}"
+                    data-accion="estado" data-id="${c.id}">${c.activa ? 'Desactivar' : 'Activar'}</button>
+          </td>
+        </tr>`).join('');
+    }
+
+    // ---------- Abrir el modal (nuevo o editar) ----------
+    function abrirModal(categoria) {
+      form.reset();
+      mensaje.classList.add('d-none');
+
+      if (categoria) {                            // modo edición
+        document.getElementById('modalTitulo').textContent = 'Editar categoría';
+        document.getElementById('categoria-id').value = categoria.id;
+        document.getElementById('nombre').value = categoria.nombre;
+      } else {                                  // modo creación
+        document.getElementById('modalTitulo').textContent = 'Agregar categoría';
+        document.getElementById('categoria-id').value = '';
+      }
+      modal.show();
+    }
+
+    document.getElementById('btn-nuevo').addEventListener('click', () => abrirModal(null));
+
+    // ---------- Guardar (POST si es nuevo, PUT si se edita) ----------
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      mensaje.classList.add('d-none');
+
+      const id = document.getElementById('categoria-id').value;
+      const datos = {
+        nombre: document.getElementById('nombre').value.trim()
+      };
+
+      if (!datos.nombre) {
+        mensaje.textContent = 'Ingresa el nombre de la categoría.';
+        mensaje.classList.remove('d-none');
+        return;
+      }
+
+      const btn = document.getElementById('btn-guardar');
+      btn.disabled = true;
+      try {
+        const categoriaActual = id
+          ? categorias.find(c => c.id === Number(id))
+          : null;
+        await api(id ? `/api/categorias/${id}` : '/api/categorias', {
+          method: id ? 'PUT' : 'POST',
+          body: JSON.stringify(id
+            ? { ...datos, activa: categoriaActual ? categoriaActual.activa : false }
+            : datos)
+        });
+        modal.hide();
+        mostrarAviso(id ? 'Categoría actualizada.' : 'Categoría creada.');
+        await cargarCategorias();
+      } catch (err) {
+        mensaje.textContent = err.message;
+        mensaje.classList.remove('d-none');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // ---------- Botones de la tabla (editar / activar-desactivar) ----------
+    tbody.addEventListener('click', async (e) => {
+      const btn = e.target.closest('button[data-accion]');
+      if (!btn) return;
+      const categoria = categorias.find(c => c.id === Number(btn.dataset.id));
+      if (!categoria) return;
+
+      if (btn.dataset.accion === 'editar') {
+        abrirModal(categoria);
+        return;
+      }
+
+      const activar = !categoria.activa;
+      const pregunta = activar
+        ? `¿Activar la categoría "${categoria.nombre}"?`
+        : `¿Desactivar la categoría "${categoria.nombre}"?`;
+      if (!confirm(pregunta)) return;
+
+      try {
+        await api(`/api/categorias/${categoria.id}`, {
+          method: 'PUT',
+          body: JSON.stringify({ nombre: categoria.nombre, activa: activar })
+        });
+        mostrarAviso(activar ? 'Categoría activada.' : 'Categoría desactivada.');
+        await cargarCategorias();
+      } catch (err) {
+        mostrarAviso(err.message, 'danger');
+      }
+    });
+
+    cargarCategorias();
+  </script>
+</body>
+</html>

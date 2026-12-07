@@ -1,9 +1,11 @@
 const router = require('express').Router();
 const pool = require('../db');
 const bcrypt = require('bcryptjs');        // para encriptar contraseñas
+const ROLES = ['cliente', 'admin', 'empleado'];        // roles válidos
 const auth = require('../middleware/auth');
-const ROLES = ['cliente', 'admin'];        // roles válidos
 const admin = require('../middleware/admin');
+
+router.use(auth, admin);   // todas las rutas requieren autenticación
 
 console.log(typeof auth, typeof admin);   // ambos deben decir "function"
 
@@ -54,25 +56,22 @@ router.post('/', async (req, res) => {
     res.status(500).json({ error: 'Error al crear el usuario'+e.message });
   }
 });
-// PUT /api/usuarios/:id  -> actualizar datos
-// body: { nombre, apellido, correo, telefono, rol, password? }
-// Si no se envía password, la contraseña actual se conserva.
+
+// PUT /api/usuarios/:id  -> editar datos (la contraseña es opcional)
 router.put('/:id', async (req, res) => {
   try {
     const id = Number(req.params.id);
-    const { nombre, apellido, correo, telefono, password } = req.body;
+    const { nombre, apellido, correo, telefono, password, rol } = req.body;
 
     if (!Number.isInteger(id)) return res.status(400).json({ error: 'Id inválido' });
     if (!nombre || !apellido || !correo)
       return res.status(400).json({ error: 'Nombre, apellido y correo son obligatorios' });
-    if (!ROLES.includes(req.body.rol))
-      return res.status(400).json({ error: 'Rol inválido' });
-    if (id === req.user.id && req.body.rol !== 'admin')
-      return res.status(400).json({ error: 'No puedes quitarte a ti mismo el rol de administrador' });
+    if (!ROLES.includes(rol)) return res.status(400).json({ error: 'Rol inválido' });
+    if (id === req.user.id && rol !== 'admin')
+      return res.status(400).json({ error: 'No puedes quitarte el rol de administrador' });
 
     const campos = ['nombre = ?', 'apellido = ?', 'correo = ?', 'telefono = ?', 'rol = ?'];
-    const params = [nombre.trim(), apellido.trim(), correo.trim().toLowerCase(),
-                    telefono || null, req.body.rol];
+    const params = [nombre.trim(), apellido.trim(), correo.trim().toLowerCase(), telefono || null, rol];
 
     if (password) {
       if (password.length < 6)
@@ -82,9 +81,7 @@ router.put('/:id', async (req, res) => {
     }
 
     params.push(id);
-    const [r] = await pool.query(
-      `UPDATE usuarios SET ${campos.join(', ')} WHERE id = ?`, params);
-
+    const [r] = await pool.query(`UPDATE usuarios SET ${campos.join(', ')} WHERE id = ?`, params);
     if (r.affectedRows === 0) return res.status(404).json({ error: 'Usuario no encontrado' });
     res.json({ mensaje: 'Usuario actualizado' });
   } catch (e) {
@@ -95,8 +92,7 @@ router.put('/:id', async (req, res) => {
   }
 });
 
-// PATCH /api/usuarios/:id/estado  -> activar o desactivar (borrado lógico)
-// body: { activo: true | false }
+// PATCH /api/usuarios/:id/estado  -> activar o desactivar
 router.patch('/:id/estado', async (req, res) => {
   try {
     const id = Number(req.params.id);
@@ -108,7 +104,6 @@ router.patch('/:id/estado', async (req, res) => {
 
     const [r] = await pool.query('UPDATE usuarios SET activo = ? WHERE id = ?', [activo, id]);
     if (r.affectedRows === 0) return res.status(404).json({ error: 'Usuario no encontrado' });
-
     res.json({ mensaje: activo ? 'Usuario activado' : 'Usuario desactivado' });
   } catch (e) {
     console.error(e);
@@ -116,4 +111,20 @@ router.patch('/:id/estado', async (req, res) => {
   }
 });
 
+// DELETE /api/usuarios/:id  -> desactiva (borrado lógico, conserva el historial)
+router.delete('/:id', async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id)) return res.status(400).json({ error: 'Id inválido' });
+    if (id === req.user.id)
+      return res.status(400).json({ error: 'No puedes eliminar tu propia cuenta' });
+
+    const [r] = await pool.query('UPDATE usuarios SET activo = 0 WHERE id = ?', [id]);
+    if (r.affectedRows === 0) return res.status(404).json({ error: 'Usuario no encontrado' });
+    res.json({ mensaje: 'Usuario desactivado' });
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({ error: 'Error al eliminar el usuario' });
+  }
+});
 module.exports = router;

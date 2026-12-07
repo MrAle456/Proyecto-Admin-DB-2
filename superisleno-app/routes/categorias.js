@@ -1,5 +1,7 @@
 const router = require('express').Router();
 const pool = require('../db');
+const bcrypt = require('bcryptjs');        // para encriptar contraseñas
+const ROLES = ['cliente', 'admin', 'empleado'];        // roles válidos
 const auth = require('../middleware/auth');
 const admin = require('../middleware/admin');
 
@@ -15,7 +17,7 @@ router.get('/', async (req, res) => {
          ON p.categoria_id = c.id AND p.activo = 1 AND p.stock > 0
        WHERE c.activa = 1
        GROUP BY c.id, c.nombre
-       ORDER BY c.nombre`);
+       ORDER BY c.id DESC`);
     res.json(rows);
   } catch (e) {
     res.status(500).json({ error: 'Error al consultar categorías' });
@@ -26,7 +28,7 @@ router.get('/', async (req, res) => {
 // GET /api/categorias/admin
 router.get('/admin', auth, admin, async (req, res) => {
   const [rows] = await pool.query(
-    'SELECT id, nombre, activa FROM categorias ORDER BY nombre');
+    'SELECT id, nombre, activa FROM categorias ORDER BY id DESC');
   res.json(rows);
 });
 
