@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Administrar entregas</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.17.1/styles/overlayscrollbars.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@4.10.4/dist/css/adminlte.min.css">
+</head>
+<body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+  <div class="app-wrapper">
+    <nav class="app-header navbar navbar-expand bg-body"><div class="container-fluid"><ul class="navbar-nav"><li class="nav-item"><a class="nav-link" data-lte-toggle="sidebar" href="#" role="button"><i class="bi bi-list"></i></a></li></ul></div></nav>
+    <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+  <div class="sidebar-brand"><a href="#" class="brand-link"><span class="brand-text fw-light">Superisleño</span></a></div>
+  <div class="sidebar-wrapper"><nav class="mt-2" aria-label="Navegación administrativa"><ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview">
+    <li class="nav-item"><a href="Admin_usuario.html" class="nav-link" data-page="Admin_usuario.html"><i class="nav-icon bi bi-people"></i><p>Usuarios</p></a></li>
+    <li class="nav-item"><a href="Admin_productos.html" class="nav-link" data-page="Admin_productos.html"><i class="nav-icon bi bi-basket3"></i><p>Productos</p></a></li>
+    <li class="nav-item"><a href="Admin_categoria.html" class="nav-link" data-page="Admin_categoria.html"><i class="nav-icon bi bi-shop"></i><p>Categorías</p></a></li>
+    <li class="nav-item"><a href="Admin_direcciones.html" class="nav-link" data-page="Admin_direcciones.html"><i class="nav-icon bi bi-geo-alt"></i><p>Direcciones</p></a></li>
+    <li class="nav-item"><a href="Admin_zonas_entrega.html" class="nav-link" data-page="Admin_zonas_entrega.html"><i class="nav-icon bi bi-map"></i><p>Zonas de entrega</p></a></li>
+    <li class="nav-item"><a href="Admin_pedidos.html" class="nav-link" data-page="Admin_pedidos.html"><i class="nav-icon bi bi-cart4"></i><p>Pedidos</p></a></li>
+    <li class="nav-item"><a href="Admin_entregas.html" class="nav-link active" data-page="Admin_entregas.html"><i class="nav-icon bi bi-truck"></i><p>Entregas</p></a></li>
+    <li class="nav-item"><a href="Admin_pagos.html" class="nav-link" data-page="Admin_pagos.html"><i class="nav-icon bi bi-cash-coin"></i><p>Pagos</p></a></li>
+    <li class="nav-item"><a href="Admin_metodo.html" class="nav-link" data-page="Admin_metodo.html"><i class="nav-icon bi bi-credit-card"></i><p>Métodos de pago</p></a></li>
+    <li class="nav-item"><a href="Admin_banco.html" class="nav-link" data-page="Admin_banco.html"><i class="nav-icon bi bi-bank"></i><p>Bancos</p></a></li>
+    <li class="nav-item"><a href="/login.html" class="nav-link" id="btn-cerrar-sesion" onclick="localStorage.clear()"><i class="nav-icon bi bi-box-arrow-right"></i><p>Cerrar sesión</p></a></li>
+  </ul></nav></div>
+</aside>
+    <main class="app-main">
+      <div class="app-content-header"><div class="container-fluid"><h3 class="mb-0">Entregas</h3></div></div>
+      <div class="app-content"><div class="container-fluid">
+        <div class="card">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0">Seguimiento de entregas</h5>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-nuevo"><i class="bi bi-plus-lg"></i> Registrar entrega</button>
+          </div>
+          <div class="card-body">
+            <div id="aviso" class="alert d-none" role="alert"></div>
+            <div class="table-responsive">
+              <table class="table table-hover align-middle">
+                <thead><tr><th>#</th><th>Pedido</th><th>Cliente</th><th>Salida</th><th>Entrega</th><th>Estado</th><th>Acciones</th></tr></thead>
+                <tbody id="entregas-table-body"><tr><td colspan="7" class="text-center text-muted py-4">Cargando entregas…</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div></div>
+    </main>
+
+    <div class="modal fade" id="modalEntrega" tabindex="-1" aria-labelledby="modalTitulo" aria-hidden="true">
+      <div class="modal-dialog"><div class="modal-content">
+        <div class="modal-header"><h1 class="modal-title fs-5" id="modalTitulo">Registrar entrega</h1><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div>
+        <div class="modal-body">
+          <div id="mensaje" class="alert alert-danger d-none" role="alert"></div>
+          <form id="form-entrega" novalidate>
+            <input type="hidden" id="entrega-id">
+            <div class="mb-3"><label for="pedido_id" class="form-label">Pedido</label><select id="pedido_id" class="form-select" required><option value="">Selecciona un pedido</option></select></div>
+            <div class="mb-3"><label for="estado" class="form-label">Estado</label><select id="estado" class="form-select" required><option value="recibido">Recibido</option><option value="en proceso">En proceso</option><option value="en camino">En camino</option><option value="entregado">Entregado</option><option value="cancelado">Cancelado</option></select></div>
+            <div class="mb-3"><label for="hora_salida" class="form-label">Hora de salida</label><input id="hora_salida" type="datetime-local" class="form-control"></div>
+            <div class="mb-3"><label for="hora_entrega" class="form-label">Hora de entrega</label><input id="hora_entrega" type="datetime-local" class="form-control"></div>
+            <div class="form-text">Al marcar como “En camino” o “Entregado”, se registrará automáticamente la hora correspondiente si está vacía.</div>
+          </form>
+        </div>
+        <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button><button type="submit" class="btn btn-primary" form="form-entrega" id="btn-guardar">Guardar</button></div>
+      </div></div>
+    </div>
+    <footer class="app-footer"><div class="container-fluid"><p class="mb-0 text-muted">&copy; 2026 - Superisleño</p></div></footer>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.17.1/browser/overlayscrollbars.browser.es6.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/admin-lte@4.10.4/dist/js/adminlte.min.js"></script>
+  <script>
+    if (!localStorage.getItem('token') || localStorage.getItem('rol') !== 'admin') window.location.href = '/login.html';
+
+    const tbody = document.getElementById('entregas-table-body');
+    const aviso = document.getElementById('aviso');
+    const mensaje = document.getElementById('mensaje');
+    const form = document.getElementById('form-entrega');
+    const selectPedido = document.getElementById('pedido_id');
+    const modal = new bootstrap.Modal(document.getElementById('modalEntrega'));
+    let entregas = [];
+    let pedidos = [];
+
+    function esc(valor) {
+      const elemento = document.createElement('div');
+      elemento.textContent = valor ?? '';
+      return elemento.innerHTML;
+    }
+
+    function mostrarAviso(texto, tipo = 'success') {
+      aviso.className = `alert alert-${tipo}`;
+      aviso.textContent = texto;
+    }
+
+    async function api(url, configuracion = {}) {
+      const respuesta = await fetch(url, {
+        method: configuracion.method || 'GET',
+        body: configuracion.body,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('token')}`
+        }
+      });
+      if (respuesta.status === 401) {
+        localStorage.clear();
+        window.location.href = '/login.html';
+        throw new Error('La sesión venció');
+      }
+      const datos = await respuesta.json().catch(() => ({}));
+      if (!respuesta.ok) throw new Error(datos.error || `Error ${respuesta.status}`);
+      return datos;
+    }
+
+    function llenarPedidos(pedidoId) {
+      selectPedido.innerHTML = '';
+      selectPedido.add(new Option('Selecciona un pedido sin entrega', ''));
+      pedidos.filter((pedido) =>
+        Number(pedido.tiene_entrega) === 0 || Number(pedido.id) === Number(pedidoId)
+      ).forEach((pedido) => {
+        selectPedido.add(new Option(
+          `#${pedido.id} - ${pedido.nombre} ${pedido.apellido} (${pedido.estado})`,
+          pedido.id
+        ));
+      });
+      selectPedido.value = pedidoId == null ? '' : String(pedidoId);
+    }
+
+    async function cargarDatos() {
+      try {
+        const [filas, pedidosDisponibles] = await Promise.all([
+          api('/api/entregas/admin'),
+          api('/api/entregas/opciones')
+        ]);
+        entregas = filas;
+        pedidos = pedidosDisponibles;
+        pintarTabla();
+      } catch (error) {
+        tbody.innerHTML = `<tr><td colspan="7" class="text-center text-danger py-4">${esc(error.message)}</td></tr>`;
+      }
+    }
+
+    function mostrarFecha(valor) {
+      return valor ? new Date(valor).toLocaleString('es-HN') : '—';
+    }
+
+    function fechaInput(valor) {
+      if (!valor) return '';
+      const fecha = new Date(valor);
+      const dos = (n) => String(n).padStart(2, '0');
+      return `${fecha.getFullYear()}-${dos(fecha.getMonth() + 1)}-${dos(fecha.getDate())}T${dos(fecha.getHours())}:${dos(fecha.getMinutes())}`;
+    }
+
+    function pintarTabla() {
+      if (!entregas.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">No hay entregas registradas.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = entregas.map((entrega) => `
+        <tr>
+          <th scope="row">${entrega.id}</th>
+          <td>#${entrega.pedido_id}</td>
+          <td>${esc(`${entrega.usuario_nombre} ${entrega.usuario_apellido}`)}</td>
+          <td>${esc(mostrarFecha(entrega.hora_salida))}</td>
+          <td>${esc(mostrarFecha(entrega.hora_entrega))}</td>
+          <td>${esc(entrega.estado)}</td>
+          <td><button type="button" class="btn btn-sm btn-outline-primary" data-accion="editar" data-id="${entrega.id}">Editar</button></td>
+        </tr>`).join('');
+    }
+
+    function abrirModal(entrega) {
+      form.reset();
+      mensaje.classList.add('d-none');
+      document.getElementById('entrega-id').value = entrega ? entrega.id : '';
+      document.getElementById('modalTitulo').textContent = entrega ? 'Editar entrega' : 'Registrar entrega';
+      llenarPedidos(entrega ? entrega.pedido_id : null);
+      document.getElementById('estado').value = entrega ? entrega.estado : 'recibido';
+      document.getElementById('hora_salida').value = entrega ? fechaInput(entrega.hora_salida) : '';
+      document.getElementById('hora_entrega').value = entrega ? fechaInput(entrega.hora_entrega) : '';
+      modal.show();
+    }
+
+    document.getElementById('btn-nuevo').addEventListener('click', () => abrirModal(null));
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      mensaje.classList.add('d-none');
+      if (!form.reportValidity()) return;
+      const id = document.getElementById('entrega-id').value;
+      const datos = {
+        pedido_id: Number(selectPedido.value),
+        estado: document.getElementById('estado').value,
+        hora_salida: document.getElementById('hora_salida').value,
+        hora_entrega: document.getElementById('hora_entrega').value
+      };
+      const boton = document.getElementById('btn-guardar');
+      boton.disabled = true;
+      try {
+        await api(id ? `/api/entregas/${id}` : '/api/entregas', {
+          method: id ? 'PUT' : 'POST',
+          body: JSON.stringify(datos)
+        });
+        modal.hide();
+        mostrarAviso(id ? 'Entrega actualizada.' : 'Entrega registrada.');
+        await cargarDatos();
+      } catch (error) {
+        mensaje.textContent = error.message;
+        mensaje.classList.remove('d-none');
+      } finally {
+        boton.disabled = false;
+      }
+    });
+
+    tbody.addEventListener('click', (e) => {
+      const boton = e.target.closest('button[data-accion="editar"]');
+      if (!boton) return;
+      const entrega = entregas.find((item) => item.id === Number(boton.dataset.id));
+      if (entrega) abrirModal(entrega);
+    });
+
+    cargarDatos();
+  </script>
+</body>
+</html>

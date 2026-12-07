@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Administrar productos</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.17.1/styles/overlayscrollbars.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@4.10.4/dist/css/adminlte.min.css">
+</head>
+<body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+  <div class="app-wrapper">
+    <nav class="app-header navbar navbar-expand bg-body"><div class="container-fluid"><ul class="navbar-nav"><li class="nav-item"><a class="nav-link" data-lte-toggle="sidebar" href="#" role="button"><i class="bi bi-list"></i></a></li></ul></div></nav>
+    <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+  <div class="sidebar-brand"><a href="#" class="brand-link"><span class="brand-text fw-light">Superisleño</span></a></div>
+  <div class="sidebar-wrapper"><nav class="mt-2" aria-label="Navegación administrativa"><ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview">
+    <li class="nav-item"><a href="Admin_usuario.html" class="nav-link" data-page="Admin_usuario.html"><i class="nav-icon bi bi-people"></i><p>Usuarios</p></a></li>
+    <li class="nav-item"><a href="Admin_productos.html" class="nav-link active" data-page="Admin_productos.html"><i class="nav-icon bi bi-basket3"></i><p>Productos</p></a></li>
+    <li class="nav-item"><a href="Admin_categoria.html" class="nav-link" data-page="Admin_categoria.html"><i class="nav-icon bi bi-shop"></i><p>Categorías</p></a></li>
+    <li class="nav-item"><a href="Admin_direcciones.html" class="nav-link" data-page="Admin_direcciones.html"><i class="nav-icon bi bi-geo-alt"></i><p>Direcciones</p></a></li>
+    <li class="nav-item"><a href="Admin_zonas_entrega.html" class="nav-link" data-page="Admin_zonas_entrega.html"><i class="nav-icon bi bi-map"></i><p>Zonas de entrega</p></a></li>
+    <li class="nav-item"><a href="Admin_pedidos.html" class="nav-link" data-page="Admin_pedidos.html"><i class="nav-icon bi bi-cart4"></i><p>Pedidos</p></a></li>
+    <li class="nav-item"><a href="Admin_entregas.html" class="nav-link" data-page="Admin_entregas.html"><i class="nav-icon bi bi-truck"></i><p>Entregas</p></a></li>
+    <li class="nav-item"><a href="Admin_pagos.html" class="nav-link" data-page="Admin_pagos.html"><i class="nav-icon bi bi-cash-coin"></i><p>Pagos</p></a></li>
+    <li class="nav-item"><a href="Admin_metodo.html" class="nav-link" data-page="Admin_metodo.html"><i class="nav-icon bi bi-credit-card"></i><p>Métodos de pago</p></a></li>
+    <li class="nav-item"><a href="Admin_banco.html" class="nav-link" data-page="Admin_banco.html"><i class="nav-icon bi bi-bank"></i><p>Bancos</p></a></li>
+    <li class="nav-item"><a href="/login.html" class="nav-link" id="btn-cerrar-sesion" onclick="localStorage.clear()"><i class="nav-icon bi bi-box-arrow-right"></i><p>Cerrar sesión</p></a></li>
+  </ul></nav></div>
+</aside>
+    <main class="app-main">
+      <div class="app-content-header"><div class="container-fluid"><h3 class="mb-0">Productos</h3></div></div>
+      <div class="app-content"><div class="container-fluid">
+        <div class="card">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0">Catálogo de productos</h5>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-nuevo"><i class="bi bi-plus-lg"></i> Agregar producto</button>
+          </div>
+          <div class="card-body">
+            <div id="aviso" class="alert d-none" role="alert"></div>
+            <div class="table-responsive">
+              <table class="table table-hover align-middle">
+                <thead><tr><th>#</th><th>Producto</th><th>Categoría</th><th>Precio</th><th>Stock</th><th>Estado</th><th>Acciones</th></tr></thead>
+                <tbody id="productos-table-body"><tr><td colspan="7" class="text-center text-muted py-4">Cargando productos…</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div></div>
+    </main>
+
+    <div class="modal fade" id="modalProducto" tabindex="-1" aria-labelledby="modalTitulo" aria-hidden="true">
+      <div class="modal-dialog modal-lg"><div class="modal-content">
+        <div class="modal-header"><h1 class="modal-title fs-5" id="modalTitulo">Agregar producto</h1><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div>
+        <div class="modal-body">
+          <div id="mensaje" class="alert alert-danger d-none" role="alert"></div>
+          <form id="form-producto" novalidate>
+            <input type="hidden" id="producto-id">
+            <div class="row">
+              <div class="col-md-6 mb-3"><label for="nombre" class="form-label">Nombre</label><input id="nombre" class="form-control" maxlength="150" required></div>
+              <div class="col-md-6 mb-3"><label for="categoria_id" class="form-label">Categoría</label><select id="categoria_id" class="form-select" required><option value="">Selecciona una categoría</option></select></div>
+              <div class="col-md-6 mb-3"><label for="sku" class="form-label">SKU</label><input id="sku" class="form-control" maxlength="50" required></div>
+              <div class="col-md-6 mb-3"><label for="codigo_barra" class="form-label">Código de barras (opcional)</label><input id="codigo_barra" class="form-control" maxlength="20"></div>
+              <div class="col-md-4 mb-3"><label for="precio" class="form-label">Precio</label><input id="precio" type="number" class="form-control" min="0" step="0.01" required></div>
+              <div class="col-md-4 mb-3"><label for="unidad_medida" class="form-label">Unidad</label><select id="unidad_medida" class="form-select" required><option value="">Selecciona una unidad</option><option value="unidad">Unidad</option><option value="libra">Libra</option><option value="kg">Kilogramo</option><option value="litro">Litro</option></select></div>
+              <div class="col-md-4 mb-3"><label for="stock" class="form-label">Stock</label><input id="stock" type="number" class="form-control" min="0" step="0.001" required></div>
+              <div class="col-md-4 mb-3"><label for="stock_minimo" class="form-label">Stock mínimo</label><input id="stock_minimo" type="number" class="form-control" min="0" step="0.001" required></div>
+              <div class="col-md-8 mb-3"><label for="imagen_url" class="form-label">URL de imagen (opcional)</label><input id="imagen_url" type="url" class="form-control" maxlength="255"></div>
+              <div class="col-12 mb-3"><label for="descripcion" class="form-label">Descripción</label><textarea id="descripcion" class="form-control" rows="3"></textarea></div>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button><button type="submit" class="btn btn-primary" form="form-producto" id="btn-guardar">Guardar</button></div>
+      </div></div>
+    </div>
+
+    <footer class="app-footer"><div class="container-fluid"><p class="mb-0 text-muted">&copy; 2026 - Superisleño</p></div></footer>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.17.1/browser/overlayscrollbars.browser.es6.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/admin-lte@4.10.4/dist/js/adminlte.min.js"></script>
+  <script>
+    if (!localStorage.getItem('token') || localStorage.getItem('rol') !== 'admin') window.location.href = '/login.html';
+
+    const tbody = document.getElementById('productos-table-body');
+    const aviso = document.getElementById('aviso');
+    const mensaje = document.getElementById('mensaje');
+    const form = document.getElementById('form-producto');
+    const selectCategoria = document.getElementById('categoria_id');
+    const modal = new bootstrap.Modal(document.getElementById('modalProducto'));
+    let productos = [];
+    let categorias = [];
+
+    function esc(valor) {
+      const elemento = document.createElement('div');
+      elemento.textContent = valor ?? '';
+      return elemento.innerHTML;
+    }
+
+    function mostrarAviso(texto, tipo = 'success') {
+      aviso.className = `alert alert-${tipo}`;
+      aviso.textContent = texto;
+    }
+
+    async function api(url, opciones = {}) {
+      const respuesta = await fetch(url, {
+        method: opciones.method || 'GET',
+        body: opciones.body,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('token')}`
+        }
+      });
+      if (respuesta.status === 401) {
+        localStorage.clear();
+        window.location.href = '/login.html';
+        throw new Error('La sesión venció');
+      }
+      const datos = await respuesta.json().catch(() => ({}));
+      if (!respuesta.ok) throw new Error(datos.error || `Error ${respuesta.status}`);
+      return datos;
+    }
+
+    async function cargarDatos() {
+      try {
+        const [filas, categoriasAdmin] = await Promise.all([
+          api('/api/productos/admin'),
+          api('/api/categorias/admin')
+        ]);
+        productos = filas;
+        categorias = categoriasAdmin;
+        llenarCategorias();
+        pintarTabla();
+      } catch (error) {
+        tbody.innerHTML = `<tr><td colspan="7" class="text-center text-danger py-4">${esc(error.message)}</td></tr>`;
+      }
+    }
+
+    function llenarCategorias() {
+      selectCategoria.innerHTML = '';
+      selectCategoria.add(new Option('Selecciona una categoría', ''));
+      categorias.forEach((categoria) => selectCategoria.add(new Option(categoria.nombre, categoria.id)));
+    }
+
+    function pintarTabla() {
+      if (!productos.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">No hay productos registrados.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = productos.map((producto) => `
+        <tr class="${Number(producto.activo) ? '' : 'text-muted'}">
+          <th scope="row">${producto.id}</th>
+          <td><div class="fw-semibold">${esc(producto.nombre)}</div><small>${esc(producto.sku)}</small></td>
+          <td>${esc(producto.categoria_nombre)}</td>
+          <td>L. ${Number(producto.precio).toFixed(2)}</td>
+          <td>${Number(producto.stock).toFixed(3)}</td>
+          <td><span class="badge ${Number(producto.activo) ? 'text-bg-success' : 'text-bg-secondary'}">${Number(producto.activo) ? 'Activo' : 'Inactivo'}</span></td>
+          <td class="text-nowrap">
+            <button type="button" class="btn btn-sm btn-outline-primary" data-accion="editar" data-id="${producto.id}">Editar</button>
+            <button type="button" class="btn btn-sm ${Number(producto.activo) ? 'btn-outline-danger' : 'btn-outline-success'}" data-accion="estado" data-id="${producto.id}">${Number(producto.activo) ? 'Desactivar' : 'Activar'}</button>
+          </td>
+        </tr>`).join('');
+    }
+
+    function abrirModal(producto) {
+      form.reset();
+      mensaje.classList.add('d-none');
+      document.getElementById('producto-id').value = producto ? producto.id : '';
+      document.getElementById('modalTitulo').textContent = producto ? 'Editar producto' : 'Agregar producto';
+      if (producto) {
+        document.getElementById('nombre').value = producto.nombre;
+        selectCategoria.value = String(producto.categoria_id);
+        document.getElementById('sku').value = producto.sku;
+        document.getElementById('codigo_barra').value = producto.codigo_barra;
+        document.getElementById('precio').value = producto.precio;
+        document.getElementById('unidad_medida').value = producto.unidad_medida;
+        document.getElementById('stock').value = producto.stock;
+        document.getElementById('stock_minimo').value = producto.stock_minimo;
+        document.getElementById('imagen_url').value = producto.imagen_url || '';
+        document.getElementById('descripcion').value = producto.descripcion || '';
+      }
+      modal.show();
+    }
+
+    document.getElementById('btn-nuevo').addEventListener('click', () => abrirModal(null));
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      mensaje.classList.add('d-none');
+      if (!form.reportValidity()) return;
+      const id = document.getElementById('producto-id').value;
+      const productoActual = id ? productos.find((item) => item.id === Number(id)) : null;
+      const datos = {
+        categoria_id: Number(selectCategoria.value),
+        nombre: document.getElementById('nombre').value.trim(),
+        sku: document.getElementById('sku').value.trim(),
+        codigo_barra: document.getElementById('codigo_barra').value.trim(),
+        precio: Number(document.getElementById('precio').value),
+        unidad_medida: document.getElementById('unidad_medida').value,
+        stock: Number(document.getElementById('stock').value),
+        stock_minimo: Number(document.getElementById('stock_minimo').value),
+        imagen_url: document.getElementById('imagen_url').value.trim(),
+        descripcion: document.getElementById('descripcion').value.trim()
+      };
+      const boton = document.getElementById('btn-guardar');
+      boton.disabled = true;
+      try {
+        await api(id ? `/api/productos/${id}` : '/api/productos', {
+          method: id ? 'PUT' : 'POST',
+          body: JSON.stringify(id ? { ...datos, activo: Number(productoActual.activo) === 1 } : datos)
+        });
+        modal.hide();
+        mostrarAviso(id ? 'Producto actualizado.' : 'Producto creado.');
+        await cargarDatos();
+      } catch (error) {
+        mensaje.textContent = error.message;
+        mensaje.classList.remove('d-none');
+      } finally {
+        boton.disabled = false;
+      }
+    });
+
+    tbody.addEventListener('click', async (e) => {
+      const boton = e.target.closest('button[data-accion]');
+      if (!boton) return;
+      const producto = productos.find((item) => item.id === Number(boton.dataset.id));
+      if (!producto) return;
+      if (boton.dataset.accion === 'editar') {
+        abrirModal(producto);
+        return;
+      }
+      const activo = Number(producto.activo) !== 1;
+      if (!confirm(`${activo ? '¿Activar' : '¿Desactivar'} el producto "${producto.nombre}"?`)) return;
+      try {
+        await api(`/api/productos/${producto.id}`, {
+          method: 'PUT',
+          body: JSON.stringify({
+            ...producto,
+            activo,
+            categoria_id: producto.categoria_id
+          })
+        });
+        mostrarAviso(activo ? 'Producto activado.' : 'Producto desactivado.');
+        await cargarDatos();
+      } catch (error) {
+        mostrarAviso(error.message, 'danger');
+      }
+    });
+
+    cargarDatos();
+  </script>
+</body>
+</html>

@@ -29,13 +29,13 @@ DROP TABLE IF EXISTS `superisleno`.`banco` ;
 CREATE TABLE IF NOT EXISTS `superisleno`.`banco` (
   `id` INT NOT NULL AUTO_INCREMENT,
   `nombre` VARCHAR(80) NOT NULL,
-  `activo` TINYINT NOT NULL,
+  `activo` TINYINT(1) NOT NULL DEFAULT 1,
   PRIMARY KEY (`id`),
-  UNIQUE INDEX `id_UNIQUE` (`id` ASC) VISIBLE,
-  UNIQUE INDEX `nombre_UNIQUE` (`nombre` ASC) VISIBLE)
+  UNIQUE INDEX `uq_banco_nombre` (`nombre` ASC) VISIBLE)
 ENGINE = InnoDB
 DEFAULT CHARACTER SET = utf8mb4
 COLLATE = utf8mb4_0900_ai_ci;
+
 
 
 -- -----------------------------------------------------
@@ -46,12 +46,108 @@ DROP TABLE IF EXISTS `superisleno`.`categorias` ;
 CREATE TABLE IF NOT EXISTS `superisleno`.`categorias` (
   `id` INT NOT NULL AUTO_INCREMENT,
   `nombre` VARCHAR(45) NOT NULL,
-  `activa` TINYINT NOT NULL,
+  `activa` TINYINT(1) NOT NULL DEFAULT 1,
   PRIMARY KEY (`id`),
-  UNIQUE INDEX `id_UNIQUE` (`id` ASC) VISIBLE)
+  UNIQUE INDEX `uq_categorias_nombre` (`nombre` ASC) VISIBLE)
 ENGINE = InnoDB
 DEFAULT CHARACTER SET = utf8mb4
 COLLATE = utf8mb4_0900_ai_ci;
+
+
+
+-- -----------------------------------------------------
+-- Table `superisleno`.`metodo_pago`
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `superisleno`.`metodo_pago` ;
+
+CREATE TABLE IF NOT EXISTS `superisleno`.`metodo_pago` (
+  `id` INT NOT NULL AUTO_INCREMENT,
+  `nombre` VARCHAR(80) NOT NULL,
+  `activo` TINYINT(1) NOT NULL DEFAULT 1,
+  PRIMARY KEY (`id`),
+  UNIQUE INDEX `uq_metodo_nombre` (`nombre` ASC) VISIBLE)
+ENGINE = InnoDB
+DEFAULT CHARACTER SET = utf8mb4
+COLLATE = utf8mb4_0900_ai_ci;
+
+
+
+-- -----------------------------------------------------
+-- Table `superisleno`.`usuarios`
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `superisleno`.`usuarios` ;
+
+CREATE TABLE IF NOT EXISTS `superisleno`.`usuarios` (
+  `id` INT NOT NULL AUTO_INCREMENT,
+  `nombre` VARCHAR(50) NOT NULL,
+  `apellido` VARCHAR(50) NOT NULL,
+  `correo` VARCHAR(100) NOT NULL,
+  `telefono` VARCHAR(20) NULL DEFAULT NULL,
+  `contrasena` VARCHAR(255) NOT NULL,
+  `rol` ENUM('cliente', 'admin', 'empleado') NOT NULL DEFAULT 'cliente',
+  `activo` TINYINT NOT NULL DEFAULT 1,
+  `fecha_registro` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE INDEX `uq_usuarios_correo` (`correo` ASC) VISIBLE)
+ENGINE = InnoDB
+DEFAULT CHARACTER SET = utf8mb4
+COLLATE = utf8mb4_0900_ai_ci;
+
+
+
+-- -----------------------------------------------------
+-- Table `superisleno`.`zonas_entrega`
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `superisleno`.`zonas_entrega` ;
+
+CREATE TABLE IF NOT EXISTS `superisleno`.`zonas_entrega` (
+  `id` INT NOT NULL AUTO_INCREMENT,
+  `nombre` VARCHAR(80) NOT NULL,
+  `costo_envio` DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+  `pedido_minimo` DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+  `activa` TINYINT(1) NOT NULL DEFAULT 1,
+  PRIMARY KEY (`id`),
+  UNIQUE INDEX `uq_zonas_nombre` (`nombre` ASC) VISIBLE,
+  CONSTRAINT `ck_zonas` CHECK (`costo_envio` >= 0 AND `pedido_minimo` >= 0))
+ENGINE = InnoDB
+DEFAULT CHARACTER SET = utf8mb4
+COLLATE = utf8mb4_0900_ai_ci;
+
+
+
+-- -----------------------------------------------------
+-- Table `superisleno`.`productos`
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `superisleno`.`productos` ;
+
+CREATE TABLE IF NOT EXISTS `superisleno`.`productos` (
+  `id` INT NOT NULL AUTO_INCREMENT,
+  `categoria_id` INT NOT NULL,
+  `nombre` VARCHAR(150) NOT NULL,
+  `descripcion` TEXT NULL,
+  `sku` VARCHAR(50) NOT NULL,
+  `codigo_barra` VARCHAR(20) NULL DEFAULT NULL,
+  `precio` DECIMAL(10,2) NOT NULL,
+  `unidad_medida` ENUM('unidad', 'libra', 'kg', 'litro') NOT NULL DEFAULT 'unidad',
+  `stock` DECIMAL(10,3) NOT NULL DEFAULT 0.000,
+  `stock_minimo` DECIMAL(10,3) NOT NULL DEFAULT 0.000,
+  `imagen_url` VARCHAR(255) NULL DEFAULT NULL,
+  `activo` TINYINT(1) NOT NULL DEFAULT 1,
+  PRIMARY KEY (`id`),
+  UNIQUE INDEX `uq_productos_sku` (`sku` ASC) VISIBLE,
+  INDEX `fk_productos_categorias_idx` (`categoria_id` ASC) VISIBLE,
+  INDEX `idx_prod_nombre` (`nombre` ASC) VISIBLE,
+  CONSTRAINT `fk_productos_categorias`
+    FOREIGN KEY (`categoria_id`)
+    REFERENCES `superisleno`.`categorias` (`id`)
+    ON DELETE NO ACTION
+    ON UPDATE NO ACTION,
+  CONSTRAINT `ck_productos`
+    CHECK (`precio` >= 0 AND `stock` >= 0 AND `stock_minimo` >= 0))
+ENGINE = InnoDB
+DEFAULT CHARACTER SET = utf8mb4
+COLLATE = utf8mb4_0900_ai_ci;
+
 
 
 -- -----------------------------------------------------
@@ -63,13 +159,13 @@ CREATE TABLE IF NOT EXISTS `superisleno`.`direcciones` (
   `id` INT NOT NULL AUTO_INCREMENT,
   `usuario_id` INT NOT NULL,
   `zona_id` INT NOT NULL,
-  `alias` VARCHAR(30) NOT NULL,
+  `alias` VARCHAR(30) NOT NULL DEFAULT 'Casa',
   `direccion` VARCHAR(255) NOT NULL,
   `colonia` VARCHAR(80) NOT NULL,
-  `referencias` TEXT NOT NULL,
-  `latitud` DECIMAL(9,6) NOT NULL,
-  `longitud` DECIMAL(9,6) NOT NULL,
-  `es_principal` TINYINT NOT NULL,
+  `referencias` TEXT NULL,
+  `latitud` DECIMAL(9,6) NULL DEFAULT NULL,
+  `longitud` DECIMAL(9,6) NULL DEFAULT NULL,
+  `es_principal` TINYINT(1) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   UNIQUE INDEX `id_UNIQUE` (`id` ASC) VISIBLE,
   INDEX `fk_direcciones_usuarios1_idx` (`usuario_id` ASC) VISIBLE,
@@ -89,45 +185,75 @@ DEFAULT CHARACTER SET = utf8mb4
 COLLATE = utf8mb4_0900_ai_ci;
 
 
--- -----------------------------------------------------
--- Table `superisleno`.`entregas`
--- -----------------------------------------------------
-DROP TABLE IF EXISTS `superisleno`.`entregas` ;
 
-CREATE TABLE IF NOT EXISTS `superisleno`.`entregas` (
-  `id` BIGINT NOT NULL,
-  `pedido_id` BIGINT NOT NULL,
-  `hora_salida` DATETIME NOT NULL,
-  `hora_entrega` DATETIME NOT NULL,
-  `estado` ENUM('recibido', 'en proceso', 'en camino', 'entregado', 'cancelado') NOT NULL,
+-- -----------------------------------------------------
+-- Table `superisleno`.`pedidos`
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `superisleno`.`pedidos` ;
+
+CREATE TABLE IF NOT EXISTS `superisleno`.`pedidos` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT,
+  `usuario_id` INT NOT NULL,
+  `direccion_id` INT NOT NULL,
+  `estado` ENUM('pendiente', 'en_preparacion', 'en_camino', 'entregado', 'cancelado') NOT NULL DEFAULT 'pendiente',
+  `costo_envio` DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+  `descuento` DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+  `fecha_pedido` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `notas` TEXT NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE INDEX `id_UNIQUE` (`id` ASC) VISIBLE,
-  UNIQUE INDEX `pedido_id_UNIQUE` (`pedido_id` ASC) VISIBLE,
-  CONSTRAINT `fk_entregas_pedidos2`
+  INDEX `fk_pedidos_usuarios1_idx` (`usuario_id` ASC) VISIBLE,
+  INDEX `fk_pedidos_direcciones1_idx` (`direccion_id` ASC) VISIBLE,
+  CONSTRAINT `fk_pedidos_usuarios1`
+    FOREIGN KEY (`usuario_id`)
+    REFERENCES `superisleno`.`usuarios` (`id`)
+    ON DELETE NO ACTION
+    ON UPDATE NO ACTION,
+  CONSTRAINT `fk_pedidos_direcciones1`
+    FOREIGN KEY (`direccion_id`)
+    REFERENCES `superisleno`.`direcciones` (`id`)
+    ON DELETE NO ACTION
+    ON UPDATE NO ACTION,
+  CONSTRAINT `ck_pedidos`
+    CHECK (`costo_envio` >= 0 AND `descuento` >= 0))
+ENGINE = InnoDB
+DEFAULT CHARACTER SET = utf8mb4
+COLLATE = utf8mb4_0900_ai_ci;
+
+
+
+-- -----------------------------------------------------
+-- Table `superisleno`.`pedidos_detalles`
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `superisleno`.`pedidos_detalles` ;
+
+CREATE TABLE IF NOT EXISTS `superisleno`.`pedidos_detalles` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT,
+  `pedido_id` BIGINT NOT NULL,
+  `producto_id` INT NOT NULL,
+  `cantidad` DECIMAL(10,3) NOT NULL,
+  `precio_unitario` DECIMAL(10,2) NOT NULL,
+  `sustitucion` ENUM('sustituir', 'omitir') NOT NULL DEFAULT 'sustituir',
+  PRIMARY KEY (`id`),
+  UNIQUE INDEX `uq_det_pedido_producto` (`pedido_id` ASC, `producto_id` ASC) VISIBLE,
+  INDEX `fk_pedidos_detalles_pedidos1_idx` (`pedido_id` ASC) VISIBLE,
+  INDEX `fk_pedidos_detalles_productos1_idx` (`producto_id` ASC) VISIBLE,
+  CONSTRAINT `fk_pedidos_detalles_pedidos1`
     FOREIGN KEY (`pedido_id`)
     REFERENCES `superisleno`.`pedidos` (`id`)
     ON DELETE NO ACTION
-    ON UPDATE NO ACTION)
+    ON UPDATE NO ACTION,
+  CONSTRAINT `fk_pedidos_detalles_productos1`
+    FOREIGN KEY (`producto_id`)
+    REFERENCES `superisleno`.`productos` (`id`)
+    ON DELETE NO ACTION
+    ON UPDATE NO ACTION,
+  CONSTRAINT `ck_det`
+    CHECK (`cantidad` > 0 AND `precio_unitario` >= 0))
 ENGINE = InnoDB
 DEFAULT CHARACTER SET = utf8mb4
 COLLATE = utf8mb4_0900_ai_ci;
 
-
--- -----------------------------------------------------
--- Table `superisleno`.`metodo_pago`
--- -----------------------------------------------------
-DROP TABLE IF EXISTS `superisleno`.`metodo_pago` ;
-
-CREATE TABLE IF NOT EXISTS `superisleno`.`metodo_pago` (
-  `id` INT NOT NULL AUTO_INCREMENT,
-  `nombre` VARCHAR(80) NOT NULL,
-  `activo` TINYINT NOT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE INDEX `id_UNIQUE` (`id` ASC) VISIBLE,
-  UNIQUE INDEX `nombre_UNIQUE` (`nombre` ASC) VISIBLE)
-ENGINE = InnoDB
-DEFAULT CHARACTER SET = utf8mb4
-COLLATE = utf8mb4_0900_ai_ci;
 
 
 -- -----------------------------------------------------
@@ -136,19 +262,18 @@ COLLATE = utf8mb4_0900_ai_ci;
 DROP TABLE IF EXISTS `superisleno`.`pagos` ;
 
 CREATE TABLE IF NOT EXISTS `superisleno`.`pagos` (
-  `id` BIGINT NOT NULL,
+  `id` BIGINT NOT NULL AUTO_INCREMENT,
   `pedido_id` BIGINT NOT NULL,
-  `banco_id` INT NOT NULL,
   `metodo_id` INT NOT NULL,
-  `monto` DECIMAL(10,0) NOT NULL,
-  `estado` ENUM('pendiente', 'completo') NOT NULL,
-  `referencia_transaccion` VARCHAR(45) NOT NULL,
-  `fecha` DATETIME NOT NULL,
+  `banco_id` INT NULL DEFAULT NULL,
+  `monto` DECIMAL(10,2) NOT NULL,
+  `estado` ENUM('pendiente', 'completo', 'fallido') NOT NULL DEFAULT 'pendiente',
+  `referencia_transaccion` VARCHAR(100) NULL DEFAULT NULL,
+  `fecha` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
-  UNIQUE INDEX `id_UNIQUE` (`id` ASC) VISIBLE,
-  UNIQUE INDEX `pedido_id_UNIQUE` (`pedido_id` ASC) VISIBLE,
-  UNIQUE INDEX `bancoid_UNIQUE` (`banco_id` ASC) VISIBLE,
-  UNIQUE INDEX `metodoid_UNIQUE` (`metodo_id` ASC) VISIBLE,
+  INDEX `idx_pag_pedido` (`pedido_id` ASC) VISIBLE,
+  INDEX `fk_pagos_banco1_idx` (`banco_id` ASC) VISIBLE,
+  INDEX `fk_pagos_metodo_pago1_idx` (`metodo_id` ASC) VISIBLE,
   CONSTRAINT `fk_pagos_banco1`
     FOREIGN KEY (`banco_id`)
     REFERENCES `superisleno`.`banco` (`id`)
@@ -163,159 +288,33 @@ CREATE TABLE IF NOT EXISTS `superisleno`.`pagos` (
     FOREIGN KEY (`pedido_id`)
     REFERENCES `superisleno`.`pedidos` (`id`)
     ON DELETE NO ACTION
-    ON UPDATE NO ACTION)
+    ON UPDATE NO ACTION,
+  CONSTRAINT `ck_pagos`
+    CHECK (`monto` > 0))
 ENGINE = InnoDB
 DEFAULT CHARACTER SET = utf8mb4
 COLLATE = utf8mb4_0900_ai_ci;
 
 
--- -----------------------------------------------------
--- Table `superisleno`.`pedidos`
--- -----------------------------------------------------
-DROP TABLE IF EXISTS `superisleno`.`pedidos` ;
 
-CREATE TABLE IF NOT EXISTS `superisleno`.`pedidos` (
+-- -----------------------------------------------------
+-- Table `superisleno`.`entregas`
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `superisleno`.`entregas` ;
+
+CREATE TABLE IF NOT EXISTS `superisleno`.`entregas` (
   `id` BIGINT NOT NULL AUTO_INCREMENT,
-  `usuario_id` INT NOT NULL,
-  `direccion_id` INT NOT NULL,
-  `zona_id` INT NOT NULL,
-  `estado` ENUM('pendiente', 'en_preparacion', 'en_camino', 'entregado', 'cancelado') NOT NULL,
-  `subtotal` DECIMAL(10,0) NOT NULL,
-  `costo_envio` DECIMAL(10,0) NOT NULL,
-  `descuento` DECIMAL(10,0) NOT NULL,
-  `total` DECIMAL(10,0) NOT NULL,
-  `metodo_id` INT NOT NULL,
-  `fecha_pedido` DATETIME NOT NULL,
-  `notas` TEXT NULL DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE INDEX `id_UNIQUE` (`id` ASC) VISIBLE,
-  UNIQUE INDEX `usuario_id_UNIQUE` (`usuario_id` ASC) VISIBLE,
-  UNIQUE INDEX `direccion_id_UNIQUE` (`direccion_id` ASC) VISIBLE,
-  UNIQUE INDEX `zona_id_UNIQUE` (`zona_id` ASC) VISIBLE,
-  UNIQUE INDEX `metodo_id_UNIQUE` (`metodo_id` ASC) VISIBLE,
-  CONSTRAINT `fk_pedidos_usuarios1`
-    FOREIGN KEY (`usuario_id`)
-    REFERENCES `superisleno`.`usuarios` (`id`)
-    ON DELETE NO ACTION
-    ON UPDATE NO ACTION,
-  CONSTRAINT `fk_pedidos_direcciones1`
-    FOREIGN KEY (`direccion_id`)
-    REFERENCES `superisleno`.`direcciones` (`id`)
-    ON DELETE NO ACTION
-    ON UPDATE NO ACTION,
-  CONSTRAINT `fk_pedidos_zonas_entrega1`
-    FOREIGN KEY (`zona_id`)
-    REFERENCES `superisleno`.`zonas_entrega` (`id`)
-    ON DELETE NO ACTION
-    ON UPDATE NO ACTION,
-  CONSTRAINT `fk_pedidos_metodo_pago1`
-    FOREIGN KEY (`metodo_id`)
-    REFERENCES `superisleno`.`metodo_pago` (`id`)
-    ON DELETE NO ACTION
-    ON UPDATE NO ACTION)
-ENGINE = InnoDB
-DEFAULT CHARACTER SET = utf8mb4
-COLLATE = utf8mb4_0900_ai_ci;
-
-
--- -----------------------------------------------------
--- Table `superisleno`.`pedidos_detalles`
--- -----------------------------------------------------
-DROP TABLE IF EXISTS `superisleno`.`pedidos_detalles` ;
-
-CREATE TABLE IF NOT EXISTS `superisleno`.`pedidos_detalles` (
-  `id` BIGINT NOT NULL,
   `pedido_id` BIGINT NOT NULL,
-  `producto_id` INT NOT NULL,
-  `cantidad` DECIMAL(10,0) NOT NULL,
-  `precio_unitario` DECIMAL(10,0) NOT NULL,
-  `sustitucion` ENUM('sustituir', 'omitir') NOT NULL,
+  `hora_salida` DATETIME NULL,
+  `hora_entrega` DATETIME NULL,
+  `estado` ENUM('recibido', 'en proceso', 'en camino', 'entregado', 'cancelado') NOT NULL DEFAULT 'recibido',
   PRIMARY KEY (`id`),
-  UNIQUE INDEX `id_UNIQUE` (`id` ASC) VISIBLE,
-  UNIQUE INDEX `pedido_id_UNIQUE` (`pedido_id` ASC) VISIBLE,
-  UNIQUE INDEX `producto_id_UNIQUE` (`producto_id` ASC) VISIBLE,
-  CONSTRAINT `fk_pedidos_detalles_pedidos1`
+  UNIQUE INDEX `uq_entregas_pedido` (`pedido_id` ASC) VISIBLE,
+  CONSTRAINT `fk_entregas_pedidos2`
     FOREIGN KEY (`pedido_id`)
     REFERENCES `superisleno`.`pedidos` (`id`)
     ON DELETE NO ACTION
-    ON UPDATE NO ACTION,
-  CONSTRAINT `fk_pedidos_detalles_productos1`
-    FOREIGN KEY (`producto_id`)
-    REFERENCES `superisleno`.`productos` (`id`)
-    ON DELETE NO ACTION
     ON UPDATE NO ACTION)
-ENGINE = InnoDB
-DEFAULT CHARACTER SET = utf8mb4
-COLLATE = utf8mb4_0900_ai_ci;
-
-
--- -----------------------------------------------------
--- Table `superisleno`.`productos`
--- -----------------------------------------------------
-DROP TABLE IF EXISTS `superisleno`.`productos` ;
-
-CREATE TABLE IF NOT EXISTS `superisleno`.`productos` (
-  `id` INT NOT NULL AUTO_INCREMENT,
-  `categoria_id` INT NOT NULL,
-  `nombre` VARCHAR(150) NOT NULL,
-  `sku` VARCHAR(50) NOT NULL,
-  `codigo_barra` VARCHAR(20) NOT NULL,
-  `precio` DECIMAL(10,0) NOT NULL,
-  `unidad_medida` ENUM('unidad', 'libra', 'kg', 'litro') NOT NULL,
-  `stock` DOUBLE NOT NULL,
-  `stock_minimo` DOUBLE NOT NULL,
-  `descripcion` TEXT NULL,
-  `imagen_url` VARCHAR(255) NULL DEFAULT NULL,
-  `activo` TINYINT NOT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE INDEX `id_UNIQUE` (`id` ASC) VISIBLE,
-  UNIQUE INDEX `categoria_id_UNIQUE` (`categoria_id` ASC) VISIBLE,
-  CONSTRAINT `fk_productos_categorias`
-    FOREIGN KEY (`categoria_id`)
-    REFERENCES `superisleno`.`categorias` (`id`)
-    ON DELETE NO ACTION
-    ON UPDATE NO ACTION)
-ENGINE = InnoDB
-DEFAULT CHARACTER SET = utf8mb4
-COLLATE = utf8mb4_0900_ai_ci;
-
-
--- -----------------------------------------------------
--- Table `superisleno`.`usuarios`
--- -----------------------------------------------------
-DROP TABLE IF EXISTS `superisleno`.`usuarios` ;
-
-CREATE TABLE IF NOT EXISTS `superisleno`.`usuarios` (
-  `id` INT NOT NULL AUTO_INCREMENT,
-  `nombre` VARCHAR(50) NOT NULL,
-  `apellido` VARCHAR(50) NOT NULL,
-  `correo` VARCHAR(100) NOT NULL,
-  `telefono` VARCHAR(20) NOT NULL,
-  `contrasena` VARCHAR(255) NOT NULL,
-  `rol` ENUM('cliente', 'admin', 'empleado') NOT NULL,
-  `activo` TINYINT NOT NULL DEFAULT 1,
-  `fecha_registro` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE INDEX `id_UNIQUE` (`id` ASC) VISIBLE,
-  UNIQUE INDEX `correo_UNIQUE` (`correo` ASC) VISIBLE)
-ENGINE = InnoDB
-DEFAULT CHARACTER SET = utf8mb4
-COLLATE = utf8mb4_0900_ai_ci;
-
-
--- -----------------------------------------------------
--- Table `superisleno`.`zonas_entrega`
--- -----------------------------------------------------
-DROP TABLE IF EXISTS `superisleno`.`zonas_entrega` ;
-
-CREATE TABLE IF NOT EXISTS `superisleno`.`zonas_entrega` (
-  `id` INT NOT NULL AUTO_INCREMENT,
-  `nombre` VARCHAR(80) NOT NULL,
-  `costo_envio` DECIMAL(10,0) NOT NULL,
-  `pedido_minimo` DECIMAL(10,0) NOT NULL,
-  `activa` TINYINT NOT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE INDEX `id_UNIQUE` (`id` ASC) VISIBLE)
 ENGINE = InnoDB
 DEFAULT CHARACTER SET = utf8mb4
 COLLATE = utf8mb4_0900_ai_ci;

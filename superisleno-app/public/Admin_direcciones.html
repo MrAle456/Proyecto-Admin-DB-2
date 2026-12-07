@@ -23,27 +23,21 @@
     </nav>
 
     <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
-      <div class="sidebar-brand">
-        <a href="#" class="brand-link"><span class="brand-text fw-light">Superisleño</span></a>
-      </div>
-      <div class="sidebar-wrapper">
-        <nav class="mt-2" aria-label="Navegación principal">
-          <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview">
-            <li class="nav-item"><a href="Admin_usuario.html" class="nav-link"><i class="nav-icon bi bi-people"></i><p>Usuarios</p></a></li>
-            <li class="nav-item"><a href="Admin_categoria.html" class="nav-link"><i class="nav-icon bi bi-shop"></i><p>Categorías</p></a></li>
-            <li class="nav-item"><a href="#" class="nav-link"><i class="nav-icon bi bi-basket3"></i><p>Productos</p></a></li>
-            <li class="nav-item"><a href="Admin_zonas_entrega.html" class="nav-link"><i class="nav-icon bi bi-map"></i><p>Zonas de entrega</p></a></li>
-            <li class="nav-item"><a href="Admin_direcciones.html" class="nav-link active"><i class="nav-icon bi bi-geo-alt"></i><p>Direcciones</p></a></li>
-            <li class="nav-item"><a href="Admin_banco.html" class="nav-link"><i class="nav-icon bi bi-bank"></i><p>Bancos</p></a></li>
-            <li class="nav-item"><a href="Admin_metodo.html" class="nav-link"><i class="nav-icon bi bi-credit-card"></i><p>Métodos de pago</p></a></li>
-            <li class="nav-item"><a href="#" class="nav-link"><i class="nav-icon bi bi-cart4"></i><p>Pedidos</p></a></li>
-            <li class="nav-item">
-              <a href="#" class="nav-link" id="btn-cerrar-sesion"><i class="nav-icon bi bi-box-arrow-right"></i><p>Cerrar sesión</p></a>
-            </li>
-          </ul>
-        </nav>
-      </div>
-    </aside>
+  <div class="sidebar-brand"><a href="#" class="brand-link"><span class="brand-text fw-light">Superisleño</span></a></div>
+  <div class="sidebar-wrapper"><nav class="mt-2" aria-label="Navegación administrativa"><ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview">
+    <li class="nav-item"><a href="Admin_usuario.html" class="nav-link" data-page="Admin_usuario.html"><i class="nav-icon bi bi-people"></i><p>Usuarios</p></a></li>
+    <li class="nav-item"><a href="Admin_productos.html" class="nav-link" data-page="Admin_productos.html"><i class="nav-icon bi bi-basket3"></i><p>Productos</p></a></li>
+    <li class="nav-item"><a href="Admin_categoria.html" class="nav-link" data-page="Admin_categoria.html"><i class="nav-icon bi bi-shop"></i><p>Categorías</p></a></li>
+    <li class="nav-item"><a href="Admin_direcciones.html" class="nav-link active" data-page="Admin_direcciones.html"><i class="nav-icon bi bi-geo-alt"></i><p>Direcciones</p></a></li>
+    <li class="nav-item"><a href="Admin_zonas_entrega.html" class="nav-link" data-page="Admin_zonas_entrega.html"><i class="nav-icon bi bi-map"></i><p>Zonas de entrega</p></a></li>
+    <li class="nav-item"><a href="Admin_pedidos.html" class="nav-link" data-page="Admin_pedidos.html"><i class="nav-icon bi bi-cart4"></i><p>Pedidos</p></a></li>
+    <li class="nav-item"><a href="Admin_entregas.html" class="nav-link" data-page="Admin_entregas.html"><i class="nav-icon bi bi-truck"></i><p>Entregas</p></a></li>
+    <li class="nav-item"><a href="Admin_pagos.html" class="nav-link" data-page="Admin_pagos.html"><i class="nav-icon bi bi-cash-coin"></i><p>Pagos</p></a></li>
+    <li class="nav-item"><a href="Admin_metodo.html" class="nav-link" data-page="Admin_metodo.html"><i class="nav-icon bi bi-credit-card"></i><p>Métodos de pago</p></a></li>
+    <li class="nav-item"><a href="Admin_banco.html" class="nav-link" data-page="Admin_banco.html"><i class="nav-icon bi bi-bank"></i><p>Bancos</p></a></li>
+    <li class="nav-item"><a href="/login.html" class="nav-link" id="btn-cerrar-sesion" onclick="localStorage.clear()"><i class="nav-icon bi bi-box-arrow-right"></i><p>Cerrar sesión</p></a></li>
+  </ul></nav></div>
+</aside>
 
     <main class="app-main">
       <div class="app-content-header">
