@@ -37,6 +37,12 @@
           </div>
           <div class="card-body">
             <div id="aviso" class="alert d-none" role="alert"></div>
+            <div class="mb-3">
+              <label class="visually-hidden" for="buscar-productos">Buscar productos</label>
+              <input id="buscar-productos" class="form-control" type="search" placeholder="Buscar productos..."
+                     data-search-target="#productos-table-body" data-search-empty="#productos-sin-resultados">
+              <div id="productos-sin-resultados" class="form-text d-none" role="status">No se encontraron productos.</div>
+            </div>
             <div class="table-responsive">
               <table class="table table-hover align-middle">
                 <thead><tr><th>#</th><th>Producto</th><th>Categoría</th><th>Precio</th><th>Stock</th><th>Estado</th><th>Acciones</th></tr></thead>
@@ -372,5 +378,6 @@
 
     cargarDatos();
   </script>
+  <script src="/js/admin-search.js"></script>
 </body>
 </html>

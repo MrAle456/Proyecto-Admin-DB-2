@@ -37,6 +37,12 @@
           </div>
           <div class="card-body">
             <div id="aviso" class="alert d-none" role="alert"></div>
+            <div class="mb-3">
+              <label class="visually-hidden" for="buscar-entregas">Buscar entregas</label>
+              <input id="buscar-entregas" class="form-control" type="search" placeholder="Buscar entregas..."
+                     data-search-target="#entregas-table-body" data-search-empty="#entregas-sin-resultados">
+              <div id="entregas-sin-resultados" class="form-text d-none" role="status">No se encontraron entregas.</div>
+            </div>
             <div class="table-responsive">
               <table class="table table-hover align-middle">
                 <thead><tr><th>#</th><th>Pedido</th><th>Cliente</th><th>Salida</th><th>Entrega</th><th>Estado</th><th>Acciones</th></tr></thead>
@@ -221,5 +227,6 @@
 
     cargarDatos();
   </script>
+  <script src="/js/admin-search.js"></script>
 </body>
 </html>

@@ -65,6 +65,12 @@
 
             <div class="card-body">
               <div id="aviso" class="alert d-none" role="alert"></div>
+              <div class="mb-3">
+                <label class="visually-hidden" for="buscar-zonas">Buscar zonas de entrega</label>
+                <input id="buscar-zonas" class="form-control" type="search" placeholder="Buscar zonas de entrega..."
+                       data-search-target="#zonas-table-body" data-search-empty="#zonas-sin-resultados">
+                <div id="zonas-sin-resultados" class="form-text d-none" role="status">No se encontraron zonas de entrega.</div>
+              </div>
 
               <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0">
@@ -328,5 +334,6 @@
 
     cargarZonas();
   </script>
+  <script src="/js/admin-search.js"></script>
 </body>
 </html>

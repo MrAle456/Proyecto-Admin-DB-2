@@ -65,6 +65,12 @@
 
             <div class="card-body">
               <div id="aviso" class="alert d-none" role="alert"></div>
+              <div class="mb-3">
+                <label class="visually-hidden" for="buscar-categorias">Buscar categorías</label>
+                <input id="buscar-categorias" class="form-control" type="search" placeholder="Buscar categorías..."
+                       data-search-target="#categorias-table-body" data-search-empty="#categorias-sin-resultados">
+                <div id="categorias-sin-resultados" class="form-text d-none" role="status">No se encontraron categorías.</div>
+              </div>
 
               <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0">
@@ -303,5 +309,6 @@
 
     cargarCategorias();
   </script>
+  <script src="/js/admin-search.js"></script>
 </body>
 </html>
