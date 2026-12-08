@@ -11,6 +11,7 @@
 const router = require('express').Router();
 const pool = require('../db');
 const auth = require('../middleware/auth');
+const notificarPedido = require('../services/notificar-pedido');
 
 router.use(auth);   // todas las rutas exigen sesión iniciada
 
@@ -52,7 +53,7 @@ function responderError(res, e, mensajeGenerico) {
   return res.status(500).json({ error: mensajeGenerico });
 }
 
-// ---------- Direcciones ----------
+//Direcciones
 function validarDireccion(b) {
   const zonaId = Number(b.zona_id);
   const alias = texto(b.alias) || 'Casa';
@@ -270,14 +271,34 @@ async function crearPedido(conn, usuarioId, body) {
     requiere_referencia: requiereReferencia(metodo.nombre),
     zona: dir.zona,
     estado: 'pendiente',
-    estado_pago: 'pendiente'
+    estado_pago: 'pendiente',
+    productos: lineas.map((linea) => {
+      const producto = porId.get(linea.id);
+      return {
+        nombre: producto.nombre,
+        cantidad: linea.milesimas / 1000,
+        precio: Number(producto.precio)
+      };
+    })
   };
 }
 
 router.post('/pedido', async (req, res) => {
   try {
     const resultado = await conTransaccion((conn) => crearPedido(conn, req.user.id, req.body || {}));
-    res.status(201).json(resultado);
+    const { productos, ...confirmacion } = resultado;
+    let notificacionEmail = false;
+    try {
+      const [[cliente]] = await pool.query(
+        'SELECT correo FROM usuarios WHERE id = ? AND activo = 1',
+        [req.user.id]);
+      if (!cliente?.correo) throw new Error('No se encontró el correo del cliente');
+      await notificarPedido({ ...confirmacion, usuario_id: req.user.id, productos }, cliente.correo);
+      notificacionEmail = true;
+    } catch (error) {
+      console.error(`El pedido ${confirmacion.pedido_id} se creó, pero no se pudo enviar su notificación por correo.`, error);
+    }
+    res.status(201).json({ ...confirmacion, notificacion_email: notificacionEmail });
   } catch (e) {
     responderError(res, e, 'No se pudo crear el pedido');
   }

@@ -2,6 +2,8 @@ const router = require('express').Router();
 const pool = require('../db');
 const auth = require('../middleware/auth');
 const admin = require('../middleware/admin');
+const notificarPedido = require('../services/notificar-pedido');
+require('dotenv').config();
 
 const ESTADOS = ['pendiente', 'en_preparacion', 'en_camino', 'entregado', 'cancelado'];
 
@@ -25,7 +27,7 @@ router.post('/', auth, async (req, res) => {
     transaccionIniciada = true;
 
     const [[direccion]] = await conn.query(
-      `SELECT z.costo_envio, z.pedido_minimo
+      `SELECT z.nombre, z.costo_envio, z.pedido_minimo
        FROM direcciones d
        JOIN zonas_entrega z ON z.id = d.zona_id AND z.activa = 1
        WHERE d.id = ? AND d.usuario_id = ?`,
@@ -63,7 +65,7 @@ router.post('/', auth, async (req, res) => {
       productosIncluidos.add(productoId);
 
       const [[producto]] = await conn.query(
-        'SELECT id, precio FROM productos WHERE id = ? AND activo = 1 FOR UPDATE',
+        'SELECT id, nombre, precio FROM productos WHERE id = ? AND activo = 1 FOR UPDATE',
         [productoId]);
       if (!producto) {
         await conn.rollback();
@@ -79,7 +81,13 @@ router.post('/', auth, async (req, res) => {
         return res.status(400).json({ error: `Stock insuficiente para el producto ${productoId}` });
       }
 
-      productosPedido.push({ productoId, cantidad, precio: producto.precio, sustitucion });
+      productosPedido.push({
+        productoId,
+        nombre: producto.nombre,
+        cantidad,
+        precio: producto.precio,
+        sustitucion
+      });
       subtotal += Number(producto.precio) * cantidad;
     }
 
@@ -105,6 +113,26 @@ router.post('/', auth, async (req, res) => {
 
     await conn.commit();
     transaccionIniciada = false;
+    conn.release();
+    conn = null;
+    try {
+      const [[cliente]] = await pool.query(
+        'SELECT correo FROM usuarios WHERE id = ? AND activo = 1',
+        [req.user.id]);
+      if (!cliente?.correo) throw new Error('No se encontró el correo del cliente');
+      await notificarPedido({
+        pedido_id: pedido.insertId,
+        usuario_id: req.user.id,
+        zona: direccion.nombre,
+        metodo: 'No especificado',
+        productos: productosPedido,
+        subtotal,
+        costo_envio: Number(direccion.costo_envio),
+        total: subtotal + Number(direccion.costo_envio)
+      }, cliente.correo);
+    } catch (error) {
+      console.error(`El pedido ${pedido.insertId} se creó, pero no se pudo enviar su notificación por correo.`, error);
+    }
     res.status(201).json({ pedido_id: pedido.insertId });
   } catch (error) {
     if (conn && transaccionIniciada) await conn.rollback();
