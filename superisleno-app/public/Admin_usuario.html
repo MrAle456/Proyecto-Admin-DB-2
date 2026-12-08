@@ -65,6 +65,12 @@
 
             <div class="card-body">
               <div id="aviso" class="alert d-none" role="alert"></div>
+              <div class="mb-3">
+                <label class="visually-hidden" for="buscar-usuarios">Buscar usuarios</label>
+                <input id="buscar-usuarios" class="form-control" type="search" placeholder="Buscar usuarios..."
+                       data-search-target="#usuarios-table-body" data-search-empty="#usuarios-sin-resultados">
+                <div id="usuarios-sin-resultados" class="form-text d-none" role="status">No se encontraron usuarios.</div>
+              </div>
 
               <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0">
@@ -348,5 +354,6 @@
 
     cargarUsuarios();
   </script>
+  <script src="/js/admin-search.js"></script>
 </body>
 </html>

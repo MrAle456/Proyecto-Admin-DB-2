@@ -66,6 +66,12 @@
 
             <div class="card-body">
               <div id="aviso" class="alert d-none" role="alert"></div>
+              <div class="mb-3">
+                <label class="visually-hidden" for="buscar-metodos">Buscar métodos de pago</label>
+                <input id="buscar-metodos" class="form-control" type="search" placeholder="Buscar métodos de pago..."
+                       data-search-target="#metodos-table-body" data-search-empty="#metodos-sin-resultados">
+                <div id="metodos-sin-resultados" class="form-text d-none" role="status">No se encontraron métodos de pago.</div>
+              </div>
 
               <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0">
@@ -304,5 +310,6 @@
 
     cargarMetodos();
   </script>
+  <script src="/js/admin-search.js"></script>
 </body>
 </html>

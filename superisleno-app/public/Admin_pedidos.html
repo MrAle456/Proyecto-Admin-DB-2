@@ -34,6 +34,12 @@
           <div class="card-header"><h5 class="card-title mb-0">Pedidos registrados</h5></div>
           <div class="card-body">
             <div id="aviso" class="alert d-none" role="alert"></div>
+            <div class="mb-3">
+              <label class="visually-hidden" for="buscar-pedidos">Buscar pedidos</label>
+              <input id="buscar-pedidos" class="form-control" type="search" placeholder="Buscar pedidos..."
+                     data-search-target="#pedidos-table-body" data-search-empty="#pedidos-sin-resultados">
+              <div id="pedidos-sin-resultados" class="form-text d-none" role="status">No se encontraron pedidos.</div>
+            </div>
             <div class="table-responsive">
               <table class="table table-hover align-middle">
                 <thead><tr><th>#</th><th>Cliente</th><th>Dirección</th><th>Fecha</th><th>Subtotal</th><th>Envío</th><th>Descuento</th><th>Total</th><th>Estado</th><th>Artículos</th></tr></thead>
@@ -191,5 +197,6 @@
 
     cargarPedidos();
   </script>
+  <script src="/js/admin-search.js"></script>
 </body>
 </html>

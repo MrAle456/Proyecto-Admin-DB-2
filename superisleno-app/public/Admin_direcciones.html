@@ -54,6 +54,13 @@
             </div>
             <div class="card-body">
               <div id="aviso" class="alert d-none" role="alert"></div>
+              <div class="mb-3">
+                <label class="visually-hidden" for="buscar-direcciones">Buscar direcciones</label>
+                <input id="buscar-direcciones" class="form-control" type="search" placeholder="Buscar direcciones..."
+                       data-search-target="#direcciones-table-body" data-search-empty="#direcciones-sin-resultados">
+                <div id="direcciones-sin-resultados" class="form-text d-none" role="status">No se encontraron direcciones.</div>
+              </div>
+
               <div class="table-responsive">
                 <table class="table table-hover align-middle">
                   <thead>
@@ -352,5 +359,6 @@
 
     cargarDatos();
   </script>
+  <script src="/js/admin-search.js"></script>
 </body>
 </html>
