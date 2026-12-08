@@ -1,21 +1,11 @@
-// routes/checkout.js
-// Rutas del cliente para finalizar su compra:
-//   GET  /api/checkout/opciones      zonas, métodos de pago y bancos activos
-//   GET  /api/checkout/direcciones   direcciones guardadas del cliente
-//   POST /api/checkout/direcciones   registrar una dirección nueva
-//   POST /api/checkout/pedido        crea pedido + detalle + pago (y la dirección, si es nueva)
-//
-// Se usa el prefijo /api/checkout para no chocar con las rutas de administración
-// (/api/direcciones, /api/pedidos, /api/pagos...) que ya tengas.
 
 const router = require('express').Router();
 const pool = require('../db');
 const auth = require('../middleware/auth');
 const notificarPedido = require('../services/notificar-pedido');
 
-router.use(auth);   // todas las rutas exigen sesión iniciada
+router.use(auth);
 
-// ---------- Utilidades ----------
 class ErrorNegocio extends Error {
   constructor(mensaje, estado = 400) {
     super(mensaje);
@@ -27,8 +17,6 @@ const texto = (v) => (typeof v === 'string' ? v.trim() : '');
 const sinTildes = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 const dinero = (centavos) => `L ${(centavos / 100).toFixed(2)}`;
 
-// Métodos que obligan a indicar banco y número de referencia (por nombre, sin tildes).
-// La tabla metodo_pago no tiene una columna para esto, por eso se define aquí.
 const METODOS_CON_REFERENCIA = ['transferencia', 'deposito bancario'];
 const requiereReferencia = (nombre) => METODOS_CON_REFERENCIA.includes(sinTildes(nombre));
 
@@ -74,7 +62,6 @@ function validarDireccion(b) {
   };
 }
 
-// Inserta la dirección usando la conexión (y transacción) recibida
 async function crearDireccion(conn, usuarioId, d) {
   const [[zona]] = await conn.query('SELECT id, activa FROM zonas_entrega WHERE id = ?', [d.zonaId]);
   if (!zona || !zona.activa) throw new ErrorNegocio('La zona seleccionada no está disponible');
@@ -83,7 +70,7 @@ async function crearDireccion(conn, usuarioId, d) {
     'SELECT COUNT(*) AS total FROM direcciones WHERE usuario_id = ?', [usuarioId]);
   if (total >= 10) throw new ErrorNegocio('Alcanzaste el máximo de 10 direcciones guardadas');
 
-  const principal = d.esPrincipal || total === 0;     // la primera dirección es la principal
+  const principal = d.esPrincipal || total === 0;
   if (principal) await conn.query('UPDATE direcciones SET es_principal = 0 WHERE usuario_id = ?', [usuarioId]);
 
   const [r] = await conn.query(
@@ -93,7 +80,6 @@ async function crearDireccion(conn, usuarioId, d) {
   return r.insertId;
 }
 
-// ---------- GET /opciones ----------
 router.get('/opciones', async (req, res) => {
   try {
     const [zonas] = await pool.query(
@@ -111,7 +97,6 @@ router.get('/opciones', async (req, res) => {
   }
 });
 
-// ---------- GET /direcciones ----------
 router.get('/direcciones', async (req, res) => {
   try {
     const [rows] = await pool.query(
@@ -128,8 +113,6 @@ router.get('/direcciones', async (req, res) => {
   }
 });
 
-// ---------- POST /direcciones ----------
-// body: { zona_id, alias, colonia, direccion, referencias, es_principal }
 router.post('/direcciones', async (req, res) => {
   try {
     const datos = validarDireccion(req.body || {});
@@ -140,12 +123,6 @@ router.post('/direcciones', async (req, res) => {
   }
 });
 
-// ---------- POST /pedido ----------
-// body: {
-//   direccion_id  (dirección guardada)  ó  direccion: { zona_id, alias, colonia, direccion, referencias, es_principal },
-//   metodo_id, banco_id?, referencia?, sustitucion?, notas?,
-//   items: [{ producto_id, cantidad }]
-// }
 function normalizarItems(items) {
   if (!Array.isArray(items) || items.length === 0) throw new ErrorNegocio('Tu carrito está vacío');
   if (items.length > 100) throw new ErrorNegocio('El carrito tiene demasiados productos');

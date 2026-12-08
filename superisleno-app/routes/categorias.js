@@ -1,13 +1,11 @@
 const router = require('express').Router();
 const pool = require('../db');
-const bcrypt = require('bcryptjs');        // para encriptar contraseñas
-const ROLES = ['cliente', 'admin', 'empleado'];        // roles válidos
+const bcrypt = require('bcryptjs');
+const ROLES = ['cliente', 'admin', 'empleado'];
 const auth = require('../middleware/auth');
 const admin = require('../middleware/admin');
 
-console.log(typeof auth, typeof admin);   // ambos deben decir "function"
-// PÚBLICA: categorías activas con cantidad de productos disponibles
-// GET /api/categorias
+console.log(typeof auth, typeof admin);
 router.get('/', async (req, res) => {
   try {
     const [rows] = await pool.query(
@@ -24,15 +22,12 @@ router.get('/', async (req, res) => {
   }
 });
 
-// ADMIN: todas (incluye inactivas)
-// GET /api/categorias/admin
 router.get('/admin', auth, admin, async (req, res) => {
   const [rows] = await pool.query(
     'SELECT id, nombre, activa FROM categorias ORDER BY id DESC');
   res.json(rows);
 });
 
-// ADMIN: crear   body: { nombre }
 router.post('/', auth, admin, async (req, res) => {
   const nombre = (req.body.nombre || '').trim();
   if (!nombre) return res.status(400).json({ error: 'El nombre es obligatorio' });
@@ -47,7 +42,6 @@ router.post('/', auth, admin, async (req, res) => {
   }
 });
 
-// ADMIN: editar   body: { nombre, activa }
 router.put('/:id', auth, admin, async (req, res) => {
   const nombre = (req.body.nombre || '').trim();
   const activa = req.body.activa ? 1 : 0;
@@ -66,7 +60,6 @@ router.put('/:id', auth, admin, async (req, res) => {
   }
 });
 
-// ADMIN: desactivar (borrado lógico, no se pierde el historial)
 router.delete('/:id', auth, admin, async (req, res) => {
   const [r] = await pool.query(
     'UPDATE categorias SET activa = 0 WHERE id = ?', [req.params.id]);

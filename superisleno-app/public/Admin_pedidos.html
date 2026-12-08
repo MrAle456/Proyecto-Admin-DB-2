@@ -137,10 +137,12 @@
           <td>L. ${Number(pedido.descuento).toFixed(2)}</td>
           <td>L. ${Number(pedido.total).toFixed(2)}</td>
           <td class="text-nowrap">
-            <select class="form-select form-select-sm d-inline-block w-auto" data-estado="${pedido.id}">
-              ${estados.map((estado) => `<option value="${estado}" ${estado === pedido.estado ? 'selected' : ''}>${estado.replace('_', ' ')}</option>`).join('')}
-            </select>
-            <button type="button" class="btn btn-sm btn-outline-primary mt-1" data-accion="guardar-estado" data-id="${pedido.id}">Guardar</button>
+            ${pedido.estado === 'entregado'
+              ? '<span class="badge text-bg-success">Entregado</span>'
+              : `<select class="form-select form-select-sm d-inline-block w-auto" data-estado="${pedido.id}">
+                  ${estados.map((estado) => `<option value="${estado}" ${estado === pedido.estado ? 'selected' : ''}>${estado.replace('_', ' ')}</option>`).join('')}
+                </select>
+                <button type="button" class="btn btn-sm btn-outline-primary mt-1" data-accion="guardar-estado" data-id="${pedido.id}">Guardar</button>`}
           </td>
           <td><button type="button" class="btn btn-sm btn-outline-secondary" data-accion="detalles" data-id="${pedido.id}">Ver artículos</button></td>
         </tr>`).join('');
