@@ -225,7 +225,12 @@ router.patch('/:id/estado', auth, admin, async (req, res) => {
       transaccionIniciada = false;
       return res.status(404).json({ error: 'Pedido no encontrado' });
     }
-    if (estado === 'cancelado' && ['en_camino', 'entregado'].includes(pedido.estado)) {
+    if (pedido.estado === 'entregado') {
+      await conn.rollback();
+      transaccionIniciada = false;
+      return res.status(409).json({ error: 'Un pedido entregado ya no puede cambiar de estado' });
+    }
+    if (estado === 'cancelado' && pedido.estado === 'en_camino') {
       await conn.rollback();
       transaccionIniciada = false;
       return res.status(409).json({ error: 'No se puede cancelar un pedido que ya salió a entrega' });
@@ -247,6 +252,16 @@ router.patch('/:id/estado', auth, admin, async (req, res) => {
       }
     }
     await conn.query('UPDATE pedidos SET estado = ? WHERE id = ?', [estado, id]);
+    if (estado === 'entregado') {
+      await conn.query(
+        `INSERT INTO entregas (pedido_id, hora_salida, hora_entrega, estado)
+         VALUES (?, NOW(), NOW(), 'entregado')
+         ON DUPLICATE KEY UPDATE
+           hora_salida = COALESCE(hora_salida, NOW()),
+           hora_entrega = NOW(),
+           estado = 'entregado'`,
+        [id]);
+    }
     await conn.commit();
     transaccionIniciada = false;
     res.json({ id, estado });

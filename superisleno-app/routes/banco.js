@@ -3,8 +3,7 @@ const pool = require('../db');
 const auth = require('../middleware/auth');
 const admin = require('../middleware/admin');
 
-// PÚBLICA: bancos disponibles
-// GET /api/banco
+
 router.get('/', async (req, res) => {
   try {
     const [rows] = await pool.query(
@@ -15,7 +14,6 @@ router.get('/', async (req, res) => {
   }
 });
 
-// ADMIN: todas (incluye inactivas)
 // GET /api/banco/admin
 router.get('/admin', auth, admin, async (req, res) => {
   const [rows] = await pool.query(
@@ -24,7 +22,6 @@ router.get('/admin', auth, admin, async (req, res) => {
 });
 
 
-// ADMIN: crear   body: { nombre }
 router.post('/', auth, admin, async (req, res) => {
   const nombre = (req.body.nombre || '').trim();
   if (!nombre) return res.status(400).json({ error: 'El nombre del banco es obligatorio' });
@@ -39,7 +36,6 @@ router.post('/', auth, admin, async (req, res) => {
   }
 });
 
-// ADMIN: editar   body: { nombre, activo }
 router.put('/:id', auth, admin, async (req, res) => {
   const nombre = (req.body.nombre || '').trim();
   const activo = req.body.activo ? 1 : 0;

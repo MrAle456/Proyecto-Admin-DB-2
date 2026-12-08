@@ -31,12 +31,10 @@
       <div class="app-content-header"><div class="container-fluid"><h3 class="mb-0">Entregas</h3></div></div>
       <div class="app-content"><div class="container-fluid">
         <div class="card">
-          <div class="card-header d-flex justify-content-between align-items-center">
+          <div class="card-header">
             <h5 class="card-title mb-0">Seguimiento de entregas</h5>
-            <button type="button" class="btn btn-primary btn-sm" id="btn-nuevo"><i class="bi bi-plus-lg"></i> Registrar entrega</button>
           </div>
           <div class="card-body">
-            <div id="aviso" class="alert d-none" role="alert"></div>
             <div class="mb-3">
               <label class="visually-hidden" for="buscar-entregas">Buscar entregas</label>
               <input id="buscar-entregas" class="form-control" type="search" placeholder="Buscar entregas..."
@@ -45,8 +43,8 @@
             </div>
             <div class="table-responsive">
               <table class="table table-hover align-middle">
-                <thead><tr><th>#</th><th>Pedido</th><th>Cliente</th><th>Salida</th><th>Entrega</th><th>Estado</th><th>Acciones</th></tr></thead>
-                <tbody id="entregas-table-body"><tr><td colspan="7" class="text-center text-muted py-4">Cargando entregas…</td></tr></tbody>
+                <thead><tr><th>#</th><th>Pedido</th><th>Cliente</th><th>Salida</th><th>Entrega</th><th>Estado</th></tr></thead>
+                <tbody id="entregas-table-body"><tr><td colspan="6" class="text-center text-muted py-4">Cargando entregas…</td></tr></tbody>
               </table>
             </div>
           </div>
@@ -54,23 +52,6 @@
       </div></div>
     </main>
 
-    <div class="modal fade" id="modalEntrega" tabindex="-1" aria-labelledby="modalTitulo" aria-hidden="true">
-      <div class="modal-dialog"><div class="modal-content">
-        <div class="modal-header"><h1 class="modal-title fs-5" id="modalTitulo">Registrar entrega</h1><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div>
-        <div class="modal-body">
-          <div id="mensaje" class="alert alert-danger d-none" role="alert"></div>
-          <form id="form-entrega" novalidate>
-            <input type="hidden" id="entrega-id">
-            <div class="mb-3"><label for="pedido_id" class="form-label">Pedido</label><select id="pedido_id" class="form-select" required><option value="">Selecciona un pedido</option></select></div>
-            <div class="mb-3"><label for="estado" class="form-label">Estado</label><select id="estado" class="form-select" required><option value="recibido">Recibido</option><option value="en proceso">En proceso</option><option value="en camino">En camino</option><option value="entregado">Entregado</option><option value="cancelado">Cancelado</option></select></div>
-            <div class="mb-3"><label for="hora_salida" class="form-label">Hora de salida</label><input id="hora_salida" type="datetime-local" class="form-control"></div>
-            <div class="mb-3"><label for="hora_entrega" class="form-label">Hora de entrega</label><input id="hora_entrega" type="datetime-local" class="form-control"></div>
-            <div class="form-text">Al marcar como “En camino” o “Entregado”, se registrará automáticamente la hora correspondiente si está vacía.</div>
-          </form>
-        </div>
-        <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button><button type="submit" class="btn btn-primary" form="form-entrega" id="btn-guardar">Guardar</button></div>
-      </div></div>
-    </div>
     <footer class="app-footer"><div class="container-fluid"><p class="mb-0 text-muted">&copy; 2026 - Superisleño</p></div></footer>
   </div>
   <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
@@ -81,23 +62,12 @@
     if (!localStorage.getItem('token') || !['admin', 'empleado'].includes(localStorage.getItem('rol'))) window.location.href = '/login.html';
 
     const tbody = document.getElementById('entregas-table-body');
-    const aviso = document.getElementById('aviso');
-    const mensaje = document.getElementById('mensaje');
-    const form = document.getElementById('form-entrega');
-    const selectPedido = document.getElementById('pedido_id');
-    const modal = new bootstrap.Modal(document.getElementById('modalEntrega'));
     let entregas = [];
-    let pedidos = [];
 
     function esc(valor) {
       const elemento = document.createElement('div');
       elemento.textContent = valor ?? '';
       return elemento.innerHTML;
-    }
-
-    function mostrarAviso(texto, tipo = 'success') {
-      aviso.className = `alert alert-${tipo}`;
-      aviso.textContent = texto;
     }
 
     async function api(url, configuracion = {}) {
@@ -119,31 +89,12 @@
       return datos;
     }
 
-    function llenarPedidos(pedidoId) {
-      selectPedido.innerHTML = '';
-      selectPedido.add(new Option('Selecciona un pedido sin entrega', ''));
-      pedidos.filter((pedido) =>
-        Number(pedido.tiene_entrega) === 0 || Number(pedido.id) === Number(pedidoId)
-      ).forEach((pedido) => {
-        selectPedido.add(new Option(
-          `#${pedido.id} - ${pedido.nombre} ${pedido.apellido} (${pedido.estado})`,
-          pedido.id
-        ));
-      });
-      selectPedido.value = pedidoId == null ? '' : String(pedidoId);
-    }
-
     async function cargarDatos() {
       try {
-        const [filas, pedidosDisponibles] = await Promise.all([
-          api('/api/entregas/admin'),
-          api('/api/entregas/opciones')
-        ]);
-        entregas = filas;
-        pedidos = pedidosDisponibles;
+        entregas = await api('/api/entregas/admin');
         pintarTabla();
       } catch (error) {
-        tbody.innerHTML = `<tr><td colspan="7" class="text-center text-danger py-4">${esc(error.message)}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center text-danger py-4">${esc(error.message)}</td></tr>`;
       }
     }
 
@@ -151,16 +102,9 @@
       return valor ? new Date(valor).toLocaleString('es-HN') : '—';
     }
 
-    function fechaInput(valor) {
-      if (!valor) return '';
-      const fecha = new Date(valor);
-      const dos = (n) => String(n).padStart(2, '0');
-      return `${fecha.getFullYear()}-${dos(fecha.getMonth() + 1)}-${dos(fecha.getDate())}T${dos(fecha.getHours())}:${dos(fecha.getMinutes())}`;
-    }
-
     function pintarTabla() {
       if (!entregas.length) {
-        tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">No hay entregas registradas.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">No hay entregas registradas.</td></tr>';
         return;
       }
       tbody.innerHTML = entregas.map((entrega) => `
@@ -171,59 +115,8 @@
           <td>${esc(mostrarFecha(entrega.hora_salida))}</td>
           <td>${esc(mostrarFecha(entrega.hora_entrega))}</td>
           <td>${esc(entrega.estado)}</td>
-          <td><button type="button" class="btn btn-sm btn-outline-primary" data-accion="editar" data-id="${entrega.id}">Editar</button></td>
         </tr>`).join('');
     }
-
-    function abrirModal(entrega) {
-      form.reset();
-      mensaje.classList.add('d-none');
-      document.getElementById('entrega-id').value = entrega ? entrega.id : '';
-      document.getElementById('modalTitulo').textContent = entrega ? 'Editar entrega' : 'Registrar entrega';
-      llenarPedidos(entrega ? entrega.pedido_id : null);
-      document.getElementById('estado').value = entrega ? entrega.estado : 'recibido';
-      document.getElementById('hora_salida').value = entrega ? fechaInput(entrega.hora_salida) : '';
-      document.getElementById('hora_entrega').value = entrega ? fechaInput(entrega.hora_entrega) : '';
-      modal.show();
-    }
-
-    document.getElementById('btn-nuevo').addEventListener('click', () => abrirModal(null));
-
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      mensaje.classList.add('d-none');
-      if (!form.reportValidity()) return;
-      const id = document.getElementById('entrega-id').value;
-      const datos = {
-        pedido_id: Number(selectPedido.value),
-        estado: document.getElementById('estado').value,
-        hora_salida: document.getElementById('hora_salida').value,
-        hora_entrega: document.getElementById('hora_entrega').value
-      };
-      const boton = document.getElementById('btn-guardar');
-      boton.disabled = true;
-      try {
-        await api(id ? `/api/entregas/${id}` : '/api/entregas', {
-          method: id ? 'PUT' : 'POST',
-          body: JSON.stringify(datos)
-        });
-        modal.hide();
-        mostrarAviso(id ? 'Entrega actualizada.' : 'Entrega registrada.');
-        await cargarDatos();
-      } catch (error) {
-        mensaje.textContent = error.message;
-        mensaje.classList.remove('d-none');
-      } finally {
-        boton.disabled = false;
-      }
-    });
-
-    tbody.addEventListener('click', (e) => {
-      const boton = e.target.closest('button[data-accion="editar"]');
-      if (!boton) return;
-      const entrega = entregas.find((item) => item.id === Number(boton.dataset.id));
-      if (entrega) abrirModal(entrega);
-    });
 
     cargarDatos();
   </script>
